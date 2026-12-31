@@ -1,5 +1,7 @@
 // ErisScript Official Website & Integrated Package Registry Portal
 
+import { STD_API_ROWS, WGPU_API_ROWS, WGPUI_API_ROWS, ERITEN_API_ROWS } from "./api-data.js";
+
 const ORG_URL = "https://github.com/ErisScript";
 const REGISTRY_RAW_INDEX = "https://raw.githubusercontent.com/ErisScript/eris-registry/main/index.json";
 const REGISTRY_RAW_SEARCH = "https://raw.githubusercontent.com/ErisScript/eris-registry/main/site/data/search.json";
@@ -152,6 +154,23 @@ mod.writeString(0, "eris-wasm");
 console.log(mod.readString(0, 9));       // eris-wasm
 console.log(mod.remainingFuel() > 0);    // true
 mod.close();`,
+  wgpuiEx: `import { VStack, Card, HStack, Button, Badge, Text, wgpuiInit, WindowOptions } from "wgpui-kit";
+
+const ui = (
+  <VStack w={480} h={180} p={20} gap={12}>
+    <Card>
+      <Text text="wgpui-kit + eris-wgpu" />
+      <HStack gap={8}>
+        <Button label="Deploy" variantName="primary" />
+        <Badge label="v0.1.0" variantName="outline" />
+      </HStack>
+    </Card>
+  </VStack>
+);
+
+const app = wgpuiInit();
+const win = app.openWindow(new WindowOptions("Demo", 480, 180));
+win.captureToPng(ui, "out.png");`,
 };
 
 // ==================== Translations (JA / EN) ====================
@@ -175,6 +194,7 @@ const I18N = {
     "eco.desc": "ErisScript Organization で管理する公式リポジトリ群。",
     "eco.compiler": "セルフホストコンパイラ・C11 ランタイム・21 標準モジュール",
     "eco.wgpu": "wgpu-native 2D GPU 描画ライブラリ（事前コンパイル済みブリッジ同梱）",
+    "eco.wgpui": "ハイブリッド即時/保持型 GPU UI ツールキット（30+ コンポーネント・JSX 対応）",
     "eco.eriten": "Ebiten v2 互換 2D ゲームエンジン（テキスト・ベクタ・オーディオ）",
     "eco.editors": "VS Code / Open VSX / Zed / Neovim 公式拡張（Wasm コア搭載）",
     "eco.registry": "SHA-256 検証付き公式パッケージインデックス",
@@ -219,6 +239,7 @@ const I18N = {
     "ex.title": "作例・wgpu-native ショーケース",
     "ex.subtitle": "実際の wgpu-native 描画キャプチャ、JSX / チェーンメソッド両対応コード、HTTP サーバー、非同期同期プリミティブ、Wasm 連携の例。",
     "ex.wgpu.desc": "JSX 構文とチェーンメソッド構文の両方で完全に同一の UiNode ツリー（48 ノード）を生成し、<code>renderToString(jsx) === renderToString(chained)</code> を実行時検証。Vulkan（llvmpipe / 実 GPU）+ WGSL SDF シェーダでオフスクリーン描画し、純 ErisScript PNG エンコーダで保存した実画像です。",
+    "ex.wgpui.desc": "Neutral Zinc shadcn テーマ・TitleBar・Sidebar・Tabs・Form Controls・DataTable・埋め込み <code>WgpuSurface</code>・<code>CanvasElement</code> を 1080×700 PNG として実機 Vulkan 描画したキャプチャです。",
     "ex.http.desc": "<code>HttpRouter</code> のチェーンメソッド API で GET/POST ルートを簡潔に定義できます。",
     "ex.sync.desc": "独自構文なしで安全な共有状態とマルチコア並列処理を書けます。",
     "ex.wasm.desc": "ネイティブ実行ファイルから外部 <code>.wasm</code> を直接呼び出し、燃料（fuel）制限やメモリ上限も制御可能です。",
@@ -252,6 +273,7 @@ const I18N = {
     "eco.desc": "Official repositories maintained under the ErisScript Organization.",
     "eco.compiler": "Self-hosted compiler, C11 runtime, and 21 standard modules",
     "eco.wgpu": "wgpu-native 2D GPU renderer with precompiled bridge",
+    "eco.wgpui": "Hybrid immediate/retained GPU UI toolkit (30+ components, JSX)",
     "eco.eriten": "Ebiten v2-compatible 2D game engine (text, vector, audio)",
     "eco.editors": "VS Code / Open VSX / Zed / Neovim extensions (Wasm core)",
     "eco.registry": "SHA-256 verified official package index",
@@ -296,6 +318,7 @@ const I18N = {
     "ex.title": "Examples & wgpu-native Showcase",
     "ex.subtitle": "Real wgpu-native GPU capture, identical JSX and chained-method trees, HTTP router, async synchronization, and Wasm embedding.",
     "ex.wgpu.desc": "Builds the exact same 48-node UiNode tree with both JSX and chained methods, asserts <code>renderToString(jsx) === renderToString(chained)</code>, renders via Vulkan + WGSL SDF shader, and writes the PNG using a pure ErisScript encoder.",
+    "ex.wgpui.desc": "Real Vulkan 1080×700 capture showcasing Neutral Zinc shadcn theme, TitleBar, Sidebar, Tabs, Form Controls, DataTable, embedded <code>WgpuSurface</code>, and <code>CanvasElement</code>.",
     "ex.http.desc": "Define GET/POST routes concisely with the fluent <code>HttpRouter</code> API.",
     "ex.sync.desc": "Write safe shared state and multicore concurrency with zero custom syntax.",
     "ex.wasm.desc": "Invoke external <code>.wasm</code> modules from native code with fuel metering and memory limits.",
@@ -336,6 +359,33 @@ const STD_MODULES = [
   ["std:c", "所有権付き C 文字列（toCString 等）"],
   ["std:test", "ユニットテストアサーション"],
 ];
+
+function renderSearchableApi(groupId, rows, isJa) {
+  const placeholder = isJa ? "関数・クラス・定数・カテゴリで絞り込み…" : "Filter by symbol, category, or description…";
+  const tbody = rows.map(([cat, sym, ja, en]) => `
+    <tr data-api-row="${esc((cat + " " + sym + " " + ja + " " + en).toLowerCase())}">
+      <td><span class="badge badge-secondary">${esc(cat)}</span></td>
+      <td><code>${esc(sym)}</code></td>
+      <td>${esc(isJa ? ja : en)}</td>
+    </tr>
+  `).join("");
+  return `
+    <div class="api-section-block" data-api-group="${esc(groupId)}">
+      <h3>${isJa ? "エクスポート API 一覧" : "Exported API Reference"} <span class="badge" data-api-count="${esc(groupId)}">${rows.length} entries</span></h3>
+      <div class="api-filter-bar">
+        <div class="search-wrap">
+          <input class="input api-filter" type="search" data-api-target="${esc(groupId)}" placeholder="${placeholder}" autocomplete="off" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>${isJa ? "分類" : "Category"}</th><th>Symbol</th><th>${isJa ? "概要・用途" : "Description"}</th></tr></thead>
+          <tbody>${tbody}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
 
 function buildDocsSections(lang) {
   const isJa = lang === "ja";
@@ -461,9 +511,66 @@ eris-wgpu = "0.3.0"        # from ErisScript/eris-registry
 # git_dep = { git = "https://github.com/..." }</code></pre>
     `,
     std: `
-      <h2>${isJa ? "標準ライブラリ（std:*）" : "Standard Library (std:*)"}</h2>
+      <h2>${isJa ? "標準ライブラリ（std:*）全 API 一覧" : "Standard Library (std:*) API Reference"}</h2>
       <p>${isJa ? "全 21 モジュールを同梱。すべて ErisScript + 最小 C11 ランタイムで実装されています（脱 Rust 完了）。" : "21 built-in modules implemented in ErisScript + minimal C11 runtime (zero Rust)."}</p>
       <div class="std-grid">${stdCards}</div>
+      ${renderSearchableApi("std", STD_API_ROWS, isJa)}
+    `,
+    "eris-wgpu": `
+      <h2>eris-wgpu <span class="badge badge-secondary">v0.3.0</span></h2>
+      <p>${isJa ? "ErisScript 向け <code>wgpu-native</code> (WebGPU) 2D GPU 描画ライブラリ。事前コンパイル済みブリッジを同梱しており、C コンパイラ不要で利用できます（<a class=\"inline-link\" href=\"https://github.com/ErisScript/eris-wgpu\" target=\"_blank\" rel=\"noreferrer\">GitHub ↗</a>）。" : "Reusable <code>wgpu-native</code> (WebGPU) 2D GPU renderer for ErisScript with precompiled bridge archives — zero C compiler required (<a class=\"inline-link\" href=\"https://github.com/ErisScript/eris-wgpu\" target=\"_blank\" rel=\"noreferrer\">GitHub ↗</a>)."}</p>
+      <h3>${isJa ? "インストール" : "Install"}</h3>
+      <pre><code>eris install eris-wgpu
+WGPU_PKG_DIR="\${ERIS_HOME:-$HOME/.eris}/store/registry/eris-wgpu-0.3.0"
+bash "$WGPU_PKG_DIR/scripts/fetch-prebuilt.sh"</code></pre>
+      <h3>${isJa ? "最小サンプル" : "Minimal Example"}</h3>
+      <pre><code>import { newSurface, wgpuFlush, wgpuShutdown } from "eris-wgpu";
+
+const surf = newSurface(320, 240);
+surf.clear(0.06, 0.09, 0.16, 1.0);
+surf.drawCircle(160.0, 120.0, 44.0, 0.88, 0.11, 0.28, 1.0, 0.0);
+surf.drawText(42.0, 42.0, "Hello eris-wgpu!", 1.4, 0.98, 0.98, 0.99, 1.0);
+wgpuFlush();
+surf.dispose();
+wgpuShutdown();</code></pre>
+      ${renderSearchableApi("eris-wgpu", WGPU_API_ROWS, isJa)}
+    `,
+    "wgpui-kit": `
+      <h2>wgpui-kit <span class="badge badge-secondary">v0.1.0</span></h2>
+      <p>${isJa ? "<code>eris-wgpu</code> 基盤上のハイブリッド即時/保持型 GPU UI ツールキット。Neutral Zinc shadcn テーマ・30+ コンポーネントを <strong>JSX / チェーンメソッド両対応</strong> で提供します（<a class=\"inline-link\" href=\"https://github.com/ErisScript/wgpui-kit\" target=\"_blank\" rel=\"noreferrer\">GitHub ↗</a>）。" : "Hybrid immediate/retained GPU UI toolkit built on <code>eris-wgpu</code> with Neutral Zinc shadcn themes and 30+ components for both <strong>JSX and chained methods</strong> (<a class=\"inline-link\" href=\"https://github.com/ErisScript/wgpui-kit\" target=\"_blank\" rel=\"noreferrer\">GitHub ↗</a>)."}</p>
+      <div class="screenshot-frame" style="margin: 16px 0; cursor: default;">
+        <img src="assets/wgpui_kit_showcase.png" alt="wgpui-kit component showcase rendered on Vulkan" />
+        <div class="screenshot-caption"><span>examples/showcase_app.ers</span><span>1080×700 PNG · 36 draw calls</span></div>
+      </div>
+      <h3>${isJa ? "インストール" : "Install"}</h3>
+      <pre><code># eris.toml
+[dependencies]
+wgpui-kit = "0.1.0"
+eris-wgpu = "0.3.0"</code></pre>
+      <h3>${isJa ? "最小サンプル（JSX & PNG キャプチャ）" : "Minimal Example (JSX & PNG Capture)"}</h3>
+      <pre><code>${esc(CODE.wgpuiEx)}</code></pre>
+      ${renderSearchableApi("wgpui-kit", WGPUI_API_ROWS, isJa)}
+    `,
+    eriten: `
+      <h2>eriten <span class="badge badge-secondary">v0.2.1</span></h2>
+      <p>${isJa ? "<code>eris-wgpu</code> 上に構築された純 ErisScript（C コード・<code>unsafe</code> ゼロ）の Ebiten v2 互換 2D ゲームエンジン（<a class=\"inline-link\" href=\"https://github.com/ErisScript/eriten\" target=\"_blank\" rel=\"noreferrer\">GitHub ↗</a>）。" : "Pure ErisScript (zero C, zero <code>unsafe</code>) Ebiten v2-compatible 2D game engine powered by <code>eris-wgpu</code> (<a class=\"inline-link\" href=\"https://github.com/ErisScript/eriten\" target=\"_blank\" rel=\"noreferrer\">GitHub ↗</a>)."}</p>
+      <h3>${isJa ? "インストール" : "Install"}</h3>
+      <pre><code>eris install eriten
+WGPU_PKG_DIR="\${ERIS_HOME:-$HOME/.eris}/store/registry/eris-wgpu-0.3.0"
+bash "$WGPU_PKG_DIR/scripts/fetch-prebuilt.sh"</code></pre>
+      <h3>${isJa ? "最小サンプル" : "Minimal Example"}</h3>
+      <pre><code>import { Game, Image, rgb, runGameHeadless, shutdownGraphics } from "eriten";
+
+class MyGame implements Game {
+  update(): bool { return true; }
+  draw(screen: Image): void { screen.fill(rgb(15, 23, 42)); }
+  layout(w: int, h: int): [int, int] { return [320, 240]; }
+}
+const out = runGameHeadless(new MyGame(), 10);
+out.savePNG("game.png");
+out.dispose();
+shutdownGraphics();</code></pre>
+      ${renderSearchableApi("eriten", ERITEN_API_ROWS, isJa)}
     `,
     interop: `
       <h2>${isJa ? "C 相互運用・wgpu-native・WebAssembly" : "C Interop, wgpu-native & WebAssembly"}</h2>
@@ -544,6 +651,8 @@ function initCodeBlocks() {
   document.getElementById("ex-code-http").textContent = CODE.httpEx;
   document.getElementById("ex-code-sync").textContent = CODE.syncEx;
   document.getElementById("ex-code-wasm").textContent = CODE.wasmEx;
+  const wgpuiEl = document.getElementById("ex-code-wgpui");
+  if (wgpuiEl) wgpuiEl.textContent = CODE.wgpuiEx;
 }
 
 // ==================== Benchmarks Rendering ====================
@@ -877,6 +986,23 @@ document.querySelectorAll(".copy-mini").forEach((btn) => {
 });
 
 document.getElementById("reg-search").addEventListener("input", (e) => renderRegistry(e.target.value));
+document.getElementById("docs-content").addEventListener("input", (e) => {
+  const input = e.target;
+  if (!input || !input.classList || !input.classList.contains("api-filter")) return;
+  const groupId = input.dataset.apiTarget;
+  const group = document.querySelector(`[data-api-group="${groupId}"]`);
+  if (!group) return;
+  const terms = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  let visible = 0;
+  group.querySelectorAll("tr[data-api-row]").forEach((tr) => {
+    const hay = tr.dataset.apiRow || "";
+    const match = terms.every((term) => hay.includes(term));
+    tr.hidden = !match;
+    if (match) visible += 1;
+  });
+  const countBadge = group.querySelector(`[data-api-count="${groupId}"]`);
+  if (countBadge) countBadge.textContent = `${visible} entries`;
+});
 document.getElementById("m-close").addEventListener("click", () => modal.close());
 modal.addEventListener("click", (e) => { if (e.target === modal) modal.close(); });
 

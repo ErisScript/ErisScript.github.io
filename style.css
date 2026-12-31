@@ -690,11 +690,12 @@ main {
   line-height: 1.4;
 }
 
-/* ==================== Ecosystem Hairline Grid ==================== */
+/* ==================== Ecosystem Hairline Grid (3x2) ==================== */
 .ecosystem-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  border: 1px solid var(--border);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--border);
+  border-left: 1px solid var(--border);
   border-radius: var(--radius);
   overflow: hidden;
   background-color: var(--card);
@@ -707,11 +708,8 @@ main {
   padding: 20px;
   text-decoration: none;
   border-right: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   transition: background-color 0.15s ease;
-}
-
-.eco-card:last-child {
-  border-right: none;
 }
 
 .eco-card:hover {
@@ -1545,21 +1543,36 @@ td code {
   color: var(--foreground);
 }
 
+/* ==================== API Reference Filter ==================== */
+.api-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin: 16px 0 20px;
+}
+
+.api-filter-bar .search-wrap {
+  max-width: 420px;
+}
+
+.api-section-block {
+  margin-top: 22px;
+}
+
+.api-section-block h3 {
+  margin: 0 0 8px;
+  font-size: 0.98rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 /* ==================== Responsive ==================== */
 @media (max-width: 1024px) {
   .ecosystem-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .eco-card {
-    border-bottom: 1px solid var(--border);
-  }
-  .eco-card:nth-child(even) {
-    border-right: none;
-  }
-  .eco-card:last-child {
-    grid-column: span 2;
-    border-bottom: none;
-    border-right: none;
   }
   .features-matrix {
     grid-template-columns: repeat(2, minmax(0, 1fr));

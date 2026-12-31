@@ -144,6 +144,13 @@
               </div>
               <p class="eco-desc" data-i18n="eco.wgpu">wgpu-native 2D GPU 描画ライブラリ（事前コンパイル済みブリッジ同梱）</p>
             </a>
+            <a class="eco-card" href="https://github.com/ErisScript/wgpui-kit" target="_blank" rel="noreferrer">
+              <div class="eco-head">
+                <span class="eco-name">wgpui-kit</span>
+                <span class="eco-ver">v0.1.0</span>
+              </div>
+              <p class="eco-desc" data-i18n="eco.wgpui">ハイブリッド即時/保持型 GPU UI ツールキット（30+ コンポーネント・JSX 対応）</p>
+            </a>
             <a class="eco-card" href="https://github.com/ErisScript/eriten" target="_blank" rel="noreferrer">
               <div class="eco-head">
                 <span class="eco-name">eriten</span>
@@ -280,7 +287,10 @@
           <button class="docs-nav-btn" type="button" data-doc="cli" data-i18n="doc.nav.cli">CLI &amp; オプション</button>
           <button class="docs-nav-btn" type="button" data-doc="lang" data-i18n="doc.nav.lang">言語仕様・JSX</button>
           <button class="docs-nav-btn" type="button" data-doc="toml" data-i18n="doc.nav.toml">eris.toml 設定</button>
-          <button class="docs-nav-btn" type="button" data-doc="std" data-i18n="doc.nav.std">標準ライブラリ</button>
+          <button class="docs-nav-btn" type="button" data-doc="std" data-i18n="doc.nav.std">標準ライブラリ (std:*)</button>
+          <button class="docs-nav-btn" type="button" data-doc="eris-wgpu">eris-wgpu API</button>
+          <button class="docs-nav-btn" type="button" data-doc="wgpui-kit">wgpui-kit API</button>
+          <button class="docs-nav-btn" type="button" data-doc="eriten">eriten API</button>
           <button class="docs-nav-btn" type="button" data-doc="interop" data-i18n="doc.nav.interop">C / wgpu / Wasm</button>
           <button class="docs-nav-btn" type="button" data-doc="publish" data-i18n="doc.nav.publish">パッケージ公開</button>
         </aside>
@@ -364,6 +374,21 @@
               <pre class="code-block" data-code-group="exwgpu" data-code-panel="chain" id="ex-code-chain" hidden></pre>
               <pre class="code-block" data-code-group="exwgpu" data-code-panel="build" id="ex-code-build" hidden></pre>
             </div>
+          </article>
+
+          <article class="example-card">
+            <h2>1b. <code>wgpui-kit</code> + <code>eris-wgpu</code> デスクトップ UI ショーケース</h2>
+            <p data-i18n="ex.wgpui.desc">
+              Neutral Zinc shadcn テーマ・TitleBar・Sidebar・Tabs・Form Controls・DataTable・埋め込み <code>WgpuSurface</code>・<code>CanvasElement</code> を 1080×700 PNG として実機 Vulkan 描画したキャプチャです。
+            </p>
+            <div class="screenshot-frame" style="margin-bottom: 18px; cursor: default;">
+              <img src="assets/wgpui_kit_showcase.png" alt="wgpui-kit desktop UI showcase captured on Vulkan" />
+              <div class="screenshot-caption">
+                <span>ErisScript/wgpui-kit · examples/showcase_app.ers</span>
+                <span>1080×700 PNG · 36 draw calls · Zero VDOM</span>
+              </div>
+            </div>
+            <pre><code id="ex-code-wgpui"></code></pre>
           </article>
 
           <article class="example-card">
@@ -473,6 +498,7 @@
         <a href="#registry" data-route="registry" data-i18n="nav.registry">レジストリ</a>
         <a href="https://github.com/ErisScript/erisscript" target="_blank" rel="noreferrer">erisscript</a>
         <a href="https://github.com/ErisScript/eris-wgpu" target="_blank" rel="noreferrer">eris-wgpu</a>
+        <a href="https://github.com/ErisScript/wgpui-kit" target="_blank" rel="noreferrer">wgpui-kit</a>
         <a href="https://github.com/ErisScript/eriten" target="_blank" rel="noreferrer">eriten</a>
         <a href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">eris-editors</a>
         <a href="https://github.com/ErisScript/eris-registry" target="_blank" rel="noreferrer">eris-registry</a>
