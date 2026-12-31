@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ErisScript — JavaScript の構文のまま、ネイティブへ</title>
-  <meta name="description" content="ErisScript 公式サイト。静的型付け・LLVM 18 AOT コンパイル・完全セルフホスト・WebAssembly・仮想 DOM なし JSX &amp; wgpu-native・公式パッケージレジストリ。" />
+  <title>ErisScript — JavaScript の書き味を捨てずに、ネイティブの性能と予測可能性を手に入れる。</title>
+  <meta name="description" content="ErisScript 公式サイト。静的型付け・LLVM 18 AOT コンパイル・完全セルフホスト言語。JavaScript(Node, Deno, Bun)より高速（Node資産使用不可）。WebAssembly・JSX・C相互運用・公式パッケージレジストリ。" />
   <link rel="icon" type="image/svg+xml" href="assets/erisscript-icon.svg" />
   <link rel="apple-touch-icon" href="assets/erisscript-icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -69,11 +69,11 @@
             <div>
               <div class="hero-meta">
                 <span class="brand-dot" aria-hidden="true"></span>
-                <span>v1.3.3 · LLVM 18 AOT · Self-hosted · Apache-2.0</span>
+                <span data-i18n="hero.meta">v1.3.3 · 静的型付け · LLVM 18 AOT · 完全セルフホスト · Apache-2.0</span>
               </div>
-              <h1 data-i18n="hero.title">JavaScript の構文のまま、ネイティブへ。</h1>
+              <h1 data-i18n="hero.title">JavaScript の書き味を捨てずに、ネイティブの性能と予測可能性を手に入れる。</h1>
               <p class="hero-lead" data-i18n="hero.lead">
-                静的型付け・LLVM 18 AOT コンパイル・完全セルフホスト言語。VM も JIT も挟まず機械語と WebAssembly へ直接変換し、仮想 DOM なしの JSX で wgpu-native UI や 2D ゲームも構築できます。
+                JavaScript / TypeScript の構文と書き味はそのままに、VM・JIT なしでネイティブバイナリや WebAssembly へ AOT コンパイル。JavaScript（Node / Deno / Bun）より高速に動作します（Node 資産 / npm は使用不可）。
               </p>
               <div class="cta-row">
                 <a class="btn btn-primary" href="#docs" data-route="docs" data-i18n="hero.ctaDocs">ドキュメントを読む</a>
@@ -220,33 +220,33 @@
           <div class="features-matrix">
             <article class="feature-cell">
               <div class="feature-idx">01</div>
-              <h3 data-i18n="feat.1.t">ネイティブ AOT コンパイル</h3>
-              <p data-i18n="feat.1.d">LLVM 18 で直接機械語を生成。VM・JIT・JS エンジン不要で、<code>hello</code> は <code>strip</code> 後 <code>98.1 KB</code>（非 strip <code>111.2 KB</code>）。</p>
+              <h3 data-i18n="feat.1.t">ネイティブ AOT &amp; Wasm 出力</h3>
+              <p data-i18n="feat.1.d">LLVM 18 で直接機械語を生成（VM・JIT・JS エンジンなし）。<code>--target wasm32</code> による WebAssembly 出力にも対応しています。</p>
             </article>
             <article class="feature-cell">
               <div class="feature-idx">02</div>
-              <h3 data-i18n="feat.2.t">厳格な静的型付け</h3>
-              <p data-i18n="feat.2.d"><code>any</code> / <code>unknown</code> / <code>undefined</code> を廃止。<code>T?</code>・<code>struct</code>（値型）・単相化ジェネリクスを搭載。</p>
+              <h3 data-i18n="feat.2.t">厳密な静的型付け</h3>
+              <p data-i18n="feat.2.d"><code>any</code> / <code>unknown</code> / <code>undefined</code> を排除。<code>number</code>=<code>float64</code>、<code>int</code>=<code>int64</code>、<code>null</code> は <code>T?</code> と <code>?.</code> / <code>??</code> で安全に扱います。</p>
             </article>
             <article class="feature-cell">
               <div class="feature-idx">03</div>
               <h3 data-i18n="feat.3.t">仮想 DOM なし JSX</h3>
-              <p data-i18n="feat.3.d">JSX をパーサー段階で <code>.prop()</code> / <code>.child()</code> のチェーンメソッドへ直接展開。<code>wgpu-native</code> や DOM に最適。</p>
+              <p data-i18n="feat.3.d">構文はほぼ JavaScript のまま（ASI 準拠）。JSX は仮想 DOM なしでチェーンメソッドへ直接展開します。</p>
             </article>
             <article class="feature-cell">
               <div class="feature-idx">04</div>
-              <h3 data-i18n="feat.4.t">Wasm 出力 &amp; 直接 import</h3>
-              <p data-i18n="feat.4.d"><code>--target wasm32</code> でブラウザ・エディタ拡張を出力可能。さらに燃料制限付きで外部 <code>.wasm</code> を直接インポートできます。</p>
+              <h3 data-i18n="feat.4.t">値型 struct &amp; 自動メモリ管理</h3>
+              <p data-i18n="feat.4.d"><code>struct</code> は C レイアウト互換の値型（インライン格納・コピー意味論）。参照カウント＋適応的循環参照回収でメモリを管理します。</p>
             </article>
             <article class="feature-cell">
               <div class="feature-idx">05</div>
-              <h3 data-i18n="feat.5.t">C 相互運用 &amp; 自動メモリ管理</h3>
-              <p data-i18n="feat.5.d"><code>import { ... } from "c:header.h"</code> で C ヘッダを直接読込。参照カウント＋適応的循環参照回収でリークを解消。</p>
+              <h3 data-i18n="feat.5.t">C ヘッダ直接 import</h3>
+              <p data-i18n="feat.5.d"><code>import { ... } from "c:header.h"</code> で C ヘッダを直接読込。生ポインタ操作と C 呼び出しは <code>unsafe {}</code> 内のみに制限されます。</p>
             </article>
             <article class="feature-cell">
               <div class="feature-idx">06</div>
-              <h3 data-i18n="feat.6.t">完全セルフホスト &amp; 公式レジストリ</h3>
-              <p data-i18n="feat.6.d">ErisScript 自身＋最小 C11 ランタイムで構成（脱 Rust 完了）。<code>eris test</code> / <code>search</code> / <code>install -r</code> / <code>update</code> を標準装備。</p>
+              <h3 data-i18n="feat.6.t">並列実行 &amp; 完全セルフホスト</h3>
+              <p data-i18n="feat.6.d"><code>async</code> / <code>await</code> を複数コアで実行。コンパイラ自身が ErisScript で書かれており、<code>eris.toml</code>・共有ストア・<code>eris update</code> を標準装備しています。</p>
             </article>
           </div>
         </div>
@@ -257,7 +257,7 @@
         <div class="container">
           <div class="section-head">
             <h2 data-i18n="homeBench.title">Linux x64 マイクロベンチマーク（v1.3.3）</h2>
-            <p data-i18n="homeBench.desc">5 つの小さなマイクロベンチマーク＋起動時間・サイズのラウンドロビン交互計測（rustc -O / gcc -O3 比較、中央値 ± 標準偏差）。あらゆる処理で Rust/C を上回るという主張ではありません。</p>
+            <p data-i18n="homeBench.desc">ErisScript は「あらゆる処理で Rust / C を上回る」ことを主張していません。小さなマイクロベンチマークにおける現時点のコード生成品質とランタイム特性を正直に公開します（rustc -O / gcc -O3 比較、中央値 ± 標準偏差）。</p>
           </div>
           <div class="bench-legend">
             <span class="legend-item"><span class="legend-swatch eris"></span>ErisScript v1.3.3 (--release)</span>
@@ -417,7 +417,7 @@
       <div class="page-header">
         <div class="container">
           <h1 data-i18n="bench.title">マイクロベンチマーク（v1.3.3）</h1>
-          <p data-i18n="bench.subtitle">Linux x64（Ubuntu 24.04 VM）上で 5 つの小さなマイクロベンチマーク＋起動時間・サイズを交互計測した中央値 ± 標準偏差（min–max）。<code>structs</code> は 9 回、その他は 5 回（<code>rustc -O</code> / <code>gcc -O3</code> 比較）。あらゆる処理で Rust / C を上回るという主張ではありません。</p>
+          <p data-i18n="bench.subtitle">ErisScript は「あらゆる処理で Rust / C を上回る」ことを主張していません。小さなマイクロベンチマークにおける現時点のコード生成品質とランタイム特性を正直に公開します（Linux x64 / Ubuntu 24.04 VM、<code>structs</code> 9 回・その他 5 回、中央値 ± 標準偏差）。</p>
         </div>
       </div>
 
@@ -452,7 +452,7 @@
           <div id="bench-audit-notes" class="audit-grid"></div>
 
           <p style="margin-top: 24px; font-size: 0.84rem; color: var(--muted-foreground);">
-            <span data-i18n="bench.note">完全な計測ログ・objdump -d 抜粋・過去バージョンの記録は</span>
+            <span data-i18n="bench.note">詳細な計測条件・過去バージョンの変遷・ローカル再現手順は</span>
             <a class="inline-link" href="https://github.com/ErisScript/erisscript/blob/main/BENCH_ja.md" target="_blank" rel="noreferrer">BENCH_ja.md</a> /
             <a class="inline-link" href="https://github.com/ErisScript/erisscript/blob/main/BENCH.md" target="_blank" rel="noreferrer">BENCH.md</a>
             <span data-i18n="bench.noteEnd">を参照してください。</span>

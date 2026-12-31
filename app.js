@@ -21,30 +21,36 @@ const BENCH_DATA = [
 // ==================== Verified Code Snippets ====================
 const CODE = {
   heroHello: `struct Vec3 {
-  x: float;
-  y: float;
-  z: float;
+  x: float64;
+  y: float64;
+  z: float64;
+
+  lengthSquared(): float64 {
+    return this.x * this.x + this.y * this.y + this.z * this.z;
+  }
+
+  add(o: Vec3): Vec3 {
+    return {
+      x: this.x + o.x,
+      y: this.y + o.y,
+      z: this.z + o.z,
+    };
+  }
 }
 
-function dot(a: Vec3, b: Vec3): float {
-  return a.x * b.x + a.y * b.y + a.z * b.z;
-}
-
-const a: Vec3 = { x: 1.0, y: 2.0, z: 3.0 };
-const b: Vec3 = { x: 4.0, y: 5.0, z: 6.0 };
-console.log(\`dot = \${dot(a, b)}\`); // dot = 32`,
-  heroCli: `# Build & run natively with LLVM 18
+const a: Vec3 = { x: 1, y: 2, z: 3 };
+const b: Vec3 = { x: 10, y: 20, z: 30 };
+console.log(a.add(b).lengthSquared()); // 1750`,
+  heroCli: `# After installation
+$ eris --version
+$ eris check hello.ers          # Type-check only
 $ eris build hello.ers --release -o hello
 $ ./hello
-hello
+$ eris run hello.ers --release  # Build and run directly
 
-# Run test suites & type check
-$ eris test
-$ eris check src/main.ers
-
-# Search & install from official registry
-$ eris search eris-wgpu
-$ eris install -r eris.toml`,
+# Packages & compiler update
+$ eris pkg resolve
+$ eris update @latest`,
   heroWasm: `# Compile pure ErisScript to WebAssembly
 $ eris build core.ers --target wasm32 --release -o core.wasm
 
@@ -181,8 +187,9 @@ const I18N = {
     "nav.registry": "レジストリ",
     "nav.examples": "作例",
     "nav.benchmarks": "ベンチマーク",
-    "hero.title": "JavaScript の構文のまま、ネイティブへ。",
-    "hero.lead": "静的型付け・LLVM 18 AOT コンパイル・完全セルフホスト言語。VM も JIT も挟まず機械語と WebAssembly へ直接変換し、仮想 DOM なしの JSX で wgpu-native UI や 2D ゲームも構築できます。",
+    "hero.meta": "v1.3.3 · 静的型付け · LLVM 18 AOT · 完全セルフホスト · Apache-2.0",
+    "hero.title": "JavaScript の書き味を捨てずに、ネイティブの性能と予測可能性を手に入れる。",
+    "hero.lead": "JavaScript / TypeScript の構文と書き味はそのままに、VM・JIT なしでネイティブバイナリや WebAssembly へ AOT コンパイル。JavaScript（Node / Deno / Bun）より高速に動作します（Node 資産 / npm は使用不可）。",
     "hero.ctaDocs": "ドキュメントを読む",
     "hero.ctaRegistry": "パッケージを探す",
     "hero.ctaDownload": "v1.3.3 ダウンロード",
@@ -205,20 +212,20 @@ const I18N = {
     "tab.build": "ビルド手順",
     "features.title": "設計と特長",
     "features.desc": "書きやすさと低レイヤ性能を両立するためのアーキテクチャ。",
-    "feat.1.t": "ネイティブ AOT コンパイル",
-    "feat.1.d": "LLVM 18 で直接機械語を生成。VM・JIT・JS エンジン不要で、<code>hello</code> は <code>strip</code> 後 <code>98.1 KB</code>（非 strip <code>111.2 KB</code>）。",
-    "feat.2.t": "厳格な静的型付け",
-    "feat.2.d": "<code>any</code> / <code>unknown</code> / <code>undefined</code> を廃止。<code>T?</code>・<code>struct</code>（値型）・単相化ジェネリクスを搭載。",
+    "feat.1.t": "ネイティブ AOT &amp; Wasm 出力",
+    "feat.1.d": "LLVM 18 で直接機械語を生成（VM・JIT・JS エンジンなし）。<code>--target wasm32</code> による WebAssembly 出力にも対応しています。",
+    "feat.2.t": "厳密な静的型付け",
+    "feat.2.d": "<code>any</code> / <code>unknown</code> / <code>undefined</code> を排除。<code>number</code>=<code>float64</code>、<code>int</code>=<code>int64</code>、<code>null</code> は <code>T?</code> と <code>?.</code> / <code>??</code> で安全に扱います。",
     "feat.3.t": "仮想 DOM なし JSX",
-    "feat.3.d": "JSX をパーサー段階で <code>.prop()</code> / <code>.child()</code> のチェーンメソッドへ直接展開。<code>wgpu-native</code> や DOM に最適。",
-    "feat.4.t": "Wasm 出力 & 直接 import",
-    "feat.4.d": "<code>--target wasm32</code> でブラウザ・エディタ拡張を出力可能。さらに燃料制限付きで外部 <code>.wasm</code> を直接インポートできます。",
-    "feat.5.t": "C 相互運用 & 自動メモリ管理",
-    "feat.5.d": "<code>import { ... } from \"c:header.h\"</code> で C ヘッダを直接読込。参照カウント＋適応的循環参照回収でリークを解消。",
-    "feat.6.t": "完全セルフホスト & 公式レジストリ",
-    "feat.6.d": "ErisScript 自身＋最小 C11 ランタイムで構成（脱 Rust 完了）。<code>eris test</code> / <code>search</code> / <code>install -r</code> / <code>update</code> を標準装備。",
+    "feat.3.d": "構文はほぼ JavaScript のまま（ASI 準拠）。JSX は仮想 DOM なしでチェーンメソッドへ直接展開します。",
+    "feat.4.t": "値型 struct &amp; 自動メモリ管理",
+    "feat.4.d": "<code>struct</code> は C レイアウト互換の値型（インライン格納・コピー意味論）。参照カウント＋適応的循環参照回収でメモリを管理します。",
+    "feat.5.t": "C ヘッダ直接 import",
+    "feat.5.d": "<code>import { ... } from \"c:header.h\"</code> で C ヘッダを直接読込。生ポインタ操作と C 呼び出しは <code>unsafe {}</code> 内のみに制限されます。",
+    "feat.6.t": "並列実行 &amp; 完全セルフホスト",
+    "feat.6.d": "<code>async</code> / <code>await</code> を複数コアで実行。コンパイラ自身が ErisScript で書かれており、<code>eris.toml</code>・共有ストア・<code>eris update</code> を標準装備しています。",
     "homeBench.title": "Linux x64 マイクロベンチマーク（v1.3.3）",
-    "homeBench.desc": "5 つの小さなマイクロベンチマーク＋起動時間・サイズのラウンドロビン交互計測（rustc -O / gcc -O3 比較、中央値 ± 標準偏差）。あらゆる処理で Rust/C を上回るという主張ではありません。",
+    "homeBench.desc": "ErisScript は「あらゆる処理で Rust / C を上回る」ことを主張していません。小さなマイクロベンチマークにおける現時点のコード生成品質とランタイム特性を正直に公開します（rustc -O / gcc -O3 比較、中央値 ± 標準偏差）。",
     "homeBench.more": "詳細データ・技術検証メモ →",
     "docs.title": "ドキュメント",
     "docs.subtitle": "インストールから CLI、言語仕様、eris.toml、標準ライブラリ、C / wgpu-native / Wasm 連携まで。",
@@ -244,14 +251,14 @@ const I18N = {
     "ex.sync.desc": "独自構文なしで安全な共有状態とマルチコア並列処理を書けます。",
     "ex.wasm.desc": "ネイティブ実行ファイルから外部 <code>.wasm</code> を直接呼び出し、燃料（fuel）制限やメモリ上限も制御可能です。",
     "bench.title": "マイクロベンチマーク（v1.3.3）",
-    "bench.subtitle": "Linux x64（Ubuntu 24.04 VM）上で 5 つの小さなマイクロベンチマーク＋起動時間・サイズを交互計測した中央値 ± 標準偏差（min–max）。<code>structs</code> は 9 回、その他は 5 回（<code>rustc -O</code> / <code>gcc -O3</code> 比較）。あらゆる処理で Rust / C を上回るという主張ではありません。",
+    "bench.subtitle": "ErisScript は「あらゆる処理で Rust / C を上回る」ことを主張していません。小さなマイクロベンチマークにおける現時点のコード生成品質とランタイム特性を正直に公開します（Linux x64 / Ubuntu 24.04 VM、<code>structs</code> 9 回・その他 5 回、中央値 ± 標準偏差）。",
     "bench.tableTitle": "詳細データ（Linux x64 · v1.3.3）",
     "th.bench": "ベンチマーク",
     "th.vsRust": "Rust 比",
     "th.vsC": "C 比",
     "th.compile": "コンパイル",
     "th.size": "非 strip / strip",
-    "bench.note": "完全な計測ログ・objdump -d 抜粋・過去バージョンの記録は",
+    "bench.note": "詳細な計測条件・過去バージョンの変遷・ローカル再現手順は",
     "bench.noteEnd": "を参照してください。",
   },
   en: {
@@ -260,8 +267,9 @@ const I18N = {
     "nav.registry": "Registry",
     "nav.examples": "Examples",
     "nav.benchmarks": "Benchmarks",
-    "hero.title": "JavaScript syntax, native speed.",
-    "hero.lead": "A statically typed, LLVM 18 AOT-compiled, fully self-hosted language. Compiles straight to native machine code and WebAssembly with zero VM, zero JIT, zero Rust, and zero-VDOM JSX for wgpu-native UIs and 2D games.",
+    "hero.meta": "v1.3.3 · Statically typed · LLVM 18 AOT · Self-hosted · Apache-2.0",
+    "hero.title": "Keep the feel of JavaScript, get native performance and predictability.",
+    "hero.lead": "Keep JavaScript / TypeScript syntax and ergonomics while compiling AOT via LLVM 18 to native binaries and WebAssembly with no VM or JIT. Faster than JavaScript (Node, Deno, Bun) — Node.js / npm ecosystem not supported.",
     "hero.ctaDocs": "Read Docs",
     "hero.ctaRegistry": "Browse Registry",
     "hero.ctaDownload": "Download v1.3.3",
@@ -284,20 +292,20 @@ const I18N = {
     "tab.build": "Build & Run",
     "features.title": "Architecture & Features",
     "features.desc": "Designed for JavaScript familiarity with systems-level performance.",
-    "feat.1.t": "Native AOT Compilation",
-    "feat.1.d": "Generates machine code directly via LLVM 18. No VM or JIT — <code>hello</code> is <code>98.1 KB</code> stripped (<code>111.2 KB</code> unstripped).",
+    "feat.1.t": "Native AOT &amp; Wasm Output",
+    "feat.1.d": "Generates machine code directly via LLVM 18 (no VM, JIT, or JS engine). Also outputs WebAssembly with <code>--target wasm32</code>.",
     "feat.2.t": "Strict Static Typing",
-    "feat.2.d": "No <code>any</code>, <code>unknown</code>, or <code>undefined</code>. Safe <code>T?</code> nullables, C-compatible value <code>struct</code>s, and monomorphized generics.",
+    "feat.2.d": "No <code>any</code>, <code>unknown</code>, or <code>undefined</code>. <code>number</code>=<code>float64</code>, <code>int</code>=<code>int64</code>, and <code>null</code> is handled safely via <code>T?</code>, <code>?.</code>, and <code>??</code>.",
     "feat.3.t": "Zero-VDOM JSX",
-    "feat.3.d": "JSX lowers directly in the parser to <code>.prop()</code> / <code>.child()</code> fluent method chains — ideal for <code>wgpu-native</code> and DOM.",
-    "feat.4.t": "Wasm32 Output & Import",
-    "feat.4.d": "Compile to browser or editor extensions via <code>--target wasm32</code>, and import external <code>.wasm</code> modules with fuel metering.",
-    "feat.5.t": "C Interop & Automatic Memory",
-    "feat.5.d": "Directly <code>import</code> C headers (<code>c:header.h</code>). RC plus adaptive cycle collection eliminates Linux memory leaks.",
-    "feat.6.t": "Self-hosted & Official Registry",
-    "feat.6.d": "Built in ErisScript + minimal C11 runtime (zero Rust). Ships with <code>eris test</code>, <code>search</code>, <code>install -r</code>, and <code>update</code>.",
+    "feat.3.d": "Syntax stays nearly identical to JavaScript (ASI-compliant). JSX lowers directly to chained methods without a virtual DOM.",
+    "feat.4.t": "Value Structs &amp; Automatic Memory",
+    "feat.4.d": "<code>struct</code> is a C-layout-compatible value type (inline storage, copy semantics). Memory is managed via RC plus adaptive cycle collection.",
+    "feat.5.t": "Direct C Header Import",
+    "feat.5.d": "Directly <code>import</code> C headers via <code>c:header.h</code>. Raw pointer operations and C calls are allowed only inside <code>unsafe {}</code>.",
+    "feat.6.t": "Multicore Async &amp; Self-hosted",
+    "feat.6.d": "<code>async</code> / <code>await</code> runs across multiple cores. The compiler is written in ErisScript itself with <code>eris.toml</code>, a shared store, and <code>eris update</code>.",
     "homeBench.title": "Linux x64 Microbenchmarks (v1.3.3)",
-    "homeBench.desc": "Interleaved round-robin runs (median ± sd vs rustc -O & gcc -O3) across 5 small microbenchmarks plus startup/size — NOT a claim of universal superiority over Rust/C.",
+    "homeBench.desc": "ErisScript does not claim to beat Rust / C on every workload. Here we honestly publish current code generation quality and runtime characteristics on small microbenchmarks (vs rustc -O / gcc -O3, median ± sd).",
     "homeBench.more": "Full stats & technical notes →",
     "docs.title": "Documentation",
     "docs.subtitle": "Installation, CLI reference, language specification, eris.toml, standard library, C / wgpu-native / Wasm interop, and publishing packages.",
@@ -323,14 +331,14 @@ const I18N = {
     "ex.sync.desc": "Write safe shared state and multicore concurrency with zero custom syntax.",
     "ex.wasm.desc": "Invoke external <code>.wasm</code> modules from native code with fuel metering and memory limits.",
     "bench.title": "Microbenchmarks (v1.3.3)",
-    "bench.subtitle": "Median ± stdev (min–max) across interleaved round-robin runs on Linux x64 (Ubuntu 24.04 VM): 9 runs for <code>structs</code>, 5 for others (<code>rustc -O</code> / <code>gcc -O3</code> baselines). Not a claim of universal superiority over Rust or C.",
+    "bench.subtitle": "ErisScript does not claim to beat Rust / C on every workload. Here we honestly publish current code generation quality and runtime characteristics on small microbenchmarks (Linux x64 / Ubuntu 24.04 VM, 9 runs for <code>structs</code>, 5 for others, median ± sd).",
     "bench.tableTitle": "Detailed Results (Linux x64 · v1.3.3)",
     "th.bench": "Benchmark",
     "th.vsRust": "vs Rust",
     "th.vsC": "vs C",
     "th.compile": "Compile",
     "th.size": "Unstripped / Stripped",
-    "bench.note": "For complete logs, objdump -d excerpts, and historical numbers, see",
+    "bench.note": "For detailed conditions, past version summaries, and local reproduction steps, see",
     "bench.noteEnd": ".",
   },
 };
@@ -393,126 +401,277 @@ function buildDocsSections(lang) {
   return {
     quickstart: isJa ? `
       <h2>クイックスタート</h2>
-      <p><a class="inline-link" href="https://github.com/ErisScript/erisscript/releases/tag/v1.3.3" target="_blank" rel="noreferrer">GitHub Releases (v1.3.3)</a> から各 OS 向け All-in-One パッケージを取得できます（既存環境は <code>eris update @latest</code> で更新）。</p>
+      <p>JavaScript / TypeScript の構文と書き味を捨てずに、VM や JIT のオーバーヘッドなしでネイティブバイナリや WebAssembly を得るための言語です。JavaScript（Node / Deno / Bun）より高速に動作します（Node 資産 / npm は使用不可）。</p>
+      <h3>なぜ ErisScript か</h3>
       <ul>
-        <li><strong>Windows (x64)</strong>: <code>erisscript-windows-x64-setup.exe</code> を実行（管理者権限不要・ユーザー PATH 自動設定）</li>
-        <li><strong>Linux (x64) / macOS (arm64, x64)</strong>: アーカイブを展開して <code>./install.sh</code> を実行</li>
-        <li><strong>Android (Termux)</strong>: <code>arm64</code> / <code>x64</code> / <code>x86</code> 向けランタイム＋<code>std</code> バンドル</li>
+        <li>構文はほぼ JavaScript のまま（セミコロン省略可、ASI 準拠、JSX 対応）</li>
+        <li><code>any</code> / <code>unknown</code> / <code>undefined</code> を排除した厳密な静的型付け</li>
+        <li>LLVM 18 による AOT コンパイル（VM・JIT・JS エンジンを挟まない）</li>
+        <li>C ヘッダを直接 <code>import</code> 可能（生ポインタ操作は <code>unsafe {}</code> 内のみ）</li>
+        <li>WebAssembly 出力と <code>.wasm</code> モジュールの直接インポートに対応</li>
+        <li>コンパイラ自身が ErisScript で書かれた完全セルフホスト</li>
       </ul>
-      <h3>エディタ拡張（公式）</h3>
-      <p><a class="inline-link" href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">ErisScript/eris-editors</a> にて <strong>VS Code</strong>・<strong>Open VSX</strong>（Cursor / Windsurf / VSCodium）・<strong>Zed</strong>・<strong>Neovim</strong> 向け拡張機能を提供しています（ErisScript コンパイル済み Wasm コアと <code>eris lsp</code> を使用）。</p>
-      <h3>最初のプログラム</h3>
-      <pre><code>// hello.ers
-function greet(name: string): string {
-  return \`Hello, \${name}!\`;
+      <h3>向いている人 / 向いていない人</h3>
+      <ul>
+        <li><strong>向いている人</strong>: TypeScript の型安全性は欲しいが最終成果物としてネイティブバイナリが必要な人 / C・Rust への移行コストを下げつつ JS の書き味を残したい人 / ゲーム・ツール・CLI・埋め込みで予測可能な性能と小さなバイナリが欲しい人</li>
+        <li><strong>向いていない人</strong>: ランタイムの柔軟性を重視する人 / 既存の巨大な JS エコシステム（npm パッケージ）をそのまま使いたい人</li>
+      </ul>
+      <h3>インストール</h3>
+      <p><a class="inline-link" href="https://github.com/ErisScript/erisscript/releases/tag/v1.3.3" target="_blank" rel="noreferrer">GitHub Releases (v1.3.3)</a> から All-in-One パッケージを取得できます。既存環境の更新: <code>eris update @latest</code></p>
+      <ul>
+        <li><strong>Windows (x64)</strong>: <code>erisscript-windows-x64-setup.exe</code>（管理者権限不要、<code>%LOCALAPPDATA%\\ErisScript</code> にインストール）</li>
+        <li><strong>Linux (x64)</strong>: アーカイブを展開して <code>./install.sh</code></li>
+        <li><strong>macOS (arm64 / x64)</strong>: アーカイブを展開して <code>./install.sh</code></li>
+        <li><strong>Android (Termux)</strong>: arm64 / x64 / x86 向けランタイム＋<code>std</code> バンドルを配布</li>
+      </ul>
+      <h3>最小の例 &amp; struct の例</h3>
+      <pre><code>// 最小の例
+function square(value: int): int {
+  return value * value;
 }
-console.log(greet("ErisScript"));</code></pre>
-      <pre><code>eris check hello.ers
+console.log(square(12)); // 144
+
+// struct（C レイアウト互換の値型）
+struct Vec3 {
+  x: float64;
+  y: float64;
+  z: float64;
+
+  lengthSquared(): float64 {
+    return this.x * this.x + this.y * this.y + this.z * this.z;
+  }
+
+  add(o: Vec3): Vec3 {
+    return { x: this.x + o.x, y: this.y + o.y, z: this.z + o.z };
+  }
+}
+
+const a: Vec3 = { x: 1, y: 2, z: 3 };
+const b: Vec3 = { x: 10, y: 20, z: 30 };
+console.log(a.add(b).lengthSquared()); // 1750</code></pre>
+      <pre><code>eris --version
+eris check hello.ers          # 型チェックのみ
 eris build hello.ers --release -o hello
 ./hello
-# または 1 コマンドで実行:
-eris run hello.ers --release</code></pre>
+eris run hello.ers --release  # ビルドしてそのまま実行</code></pre>
+      <h3>エディタサポート</h3>
+      <ul>
+        <li><strong>VS Code</strong> (<code>editors/vscode/</code>): TextMate シンタックスハイライト + <code>eris lsp</code> クライアント</li>
+        <li><strong>Zed</strong> (<code>editors/zed/</code>): 拡張ロジック自体を ErisScript で記述し Wasm にコンパイル</li>
+        <li><a class="inline-link" href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">ErisScript/eris-editors</a> にて Open VSX / Neovim 向け拡張も提供しています。</li>
+      </ul>
     ` : `
       <h2>Quickstart</h2>
-      <p>Download All-in-One packages from <a class="inline-link" href="https://github.com/ErisScript/erisscript/releases/tag/v1.3.3" target="_blank" rel="noreferrer">GitHub Releases (v1.3.3)</a>. Upgrade existing installs anytime with <code>eris update @latest</code>.</p>
+      <p>Keep JavaScript / TypeScript syntax and ergonomics while compiling AOT to native binaries and WebAssembly with no VM or JIT overhead. Faster than JavaScript (Node, Deno, Bun) — Node.js / npm ecosystem not supported.</p>
+      <h3>Why ErisScript</h3>
       <ul>
-        <li><strong>Windows (x64)</strong>: Run <code>erisscript-windows-x64-setup.exe</code> (no admin required, updates user PATH)</li>
-        <li><strong>Linux (x64) / macOS (arm64, x64)</strong>: Extract the archive and run <code>./install.sh</code></li>
-        <li><strong>Android (Termux)</strong>: Runtime + <code>std</code> bundles for <code>arm64</code> / <code>x64</code> / <code>x86</code></li>
+        <li>Syntax stays nearly identical to JavaScript (optional semicolons, ASI-compliant, JSX support)</li>
+        <li>Strict static typing with <code>any</code>, <code>unknown</code>, and <code>undefined</code> removed</li>
+        <li>AOT compilation via LLVM 18 (no VM, JIT, or JS engine in between)</li>
+        <li>Direct <code>import</code> of C headers (raw pointer operations only inside <code>unsafe {}</code>)</li>
+        <li>WebAssembly output and direct <code>.wasm</code> module imports</li>
+        <li>Fully self-hosted compiler written in ErisScript itself</li>
       </ul>
-      <h3>Official Editor Extensions</h3>
-      <p><a class="inline-link" href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">ErisScript/eris-editors</a> provides official extensions for <strong>VS Code</strong>, <strong>Open VSX</strong> (Cursor / Windsurf / VSCodium), <strong>Zed</strong>, and <strong>Neovim</strong>, powered by the ErisScript Wasm core and <code>eris lsp</code>.</p>
-      <h3>Hello World</h3>
-      <pre><code>// hello.ers
-function greet(name: string): string {
-  return \`Hello, \${name}!\`;
+      <h3>Good fit for / Not a fit for</h3>
+      <ul>
+        <li><strong>Good fit for</strong>: Developers who want TypeScript-style type safety while shipping native binaries / lowering the cost of moving toward C or Rust while keeping JS ergonomics / games, tools, CLI apps, and embedded targets needing predictable performance and small binaries.</li>
+        <li><strong>Not a fit for</strong>: Projects relying on dynamic runtime flexibility / wanting to reuse the existing npm ecosystem directly.</li>
+      </ul>
+      <h3>Installation</h3>
+      <p>All-in-One packages are available from <a class="inline-link" href="https://github.com/ErisScript/erisscript/releases/tag/v1.3.3" target="_blank" rel="noreferrer">GitHub Releases (v1.3.3)</a>. Update an existing install with <code>eris update @latest</code>.</p>
+      <ul>
+        <li><strong>Windows (x64)</strong>: <code>erisscript-windows-x64-setup.exe</code> (no admin required, installs to <code>%LOCALAPPDATA%\\ErisScript</code>)</li>
+        <li><strong>Linux (x64)</strong>: Extract the archive and run <code>./install.sh</code></li>
+        <li><strong>macOS (arm64 / x64)</strong>: Extract the archive and run <code>./install.sh</code></li>
+        <li><strong>Android (Termux)</strong>: Runtime + <code>std</code> bundles for arm64 / x64 / x86</li>
+      </ul>
+      <h3>Minimal Example &amp; struct Example</h3>
+      <pre><code>// Minimal example
+function square(value: int): int {
+  return value * value;
 }
-console.log(greet("ErisScript"));</code></pre>
-      <pre><code>eris check hello.ers
+console.log(square(12)); // 144
+
+// struct (C-layout-compatible value type)
+struct Vec3 {
+  x: float64;
+  y: float64;
+  z: float64;
+
+  lengthSquared(): float64 {
+    return this.x * this.x + this.y * this.y + this.z * this.z;
+  }
+
+  add(o: Vec3): Vec3 {
+    return { x: this.x + o.x, y: this.y + o.y, z: this.z + o.z };
+  }
+}
+
+const a: Vec3 = { x: 1, y: 2, z: 3 };
+const b: Vec3 = { x: 10, y: 20, z: 30 };
+console.log(a.add(b).lengthSquared()); // 1750</code></pre>
+      <pre><code>eris --version
+eris check hello.ers          # Type-check only
 eris build hello.ers --release -o hello
 ./hello
-# or compile &amp; run in one step:
-eris run hello.ers --release</code></pre>
+eris run hello.ers --release  # Build and run directly</code></pre>
+      <h3>Editor Support</h3>
+      <ul>
+        <li><strong>VS Code</strong> (<code>editors/vscode/</code>): TextMate syntax highlighting + <code>eris lsp</code> client</li>
+        <li><strong>Zed</strong> (<code>editors/zed/</code>): Extension logic written in ErisScript itself and compiled to Wasm</li>
+        <li>Open VSX / Neovim extensions are also maintained in <a class="inline-link" href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">ErisScript/eris-editors</a>.</li>
+      </ul>
     `,
     cli: `
-      <h2>${isJa ? "CLI サブコマンド & フラグ" : "CLI Commands & Flags"}</h2>
+      <h2>${isJa ? "CLI・ビルドモード・環境変数" : "CLI, Build Modes & Environment Variables"}</h2>
+      <h3>${isJa ? "ビルドモード" : "Build Modes"}</h3>
+      <p>${isJa ? "<code>eris build</code> は既定で <strong>debug モード</strong>、<code>--release</code> 指定で <strong>release モード</strong> としてコンパイルします。<code>-O0</code>〜<code>-O3</code> は最適化レベルのみを上書きし、整数演算のオーバーフロー挙動は変更しません。<code>--debug</code> と <code>--release</code> が両方指定された場合は最後の指定が有効です。<code>eris run</code> も同じフラグを受け付けます。" : "<code>eris build</code> compiles in <strong>debug mode</strong> by default and <strong>release mode</strong> with <code>--release</code>. <code>-O0</code>–<code>-O3</code> override only the optimization level without changing overflow behavior. If both <code>--debug</code> and <code>--release</code> are passed, the last one wins. <code>eris run</code> accepts the same flags."}</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>${isJa ? "項目" : "Item"}</th><th>${isJa ? "debug（既定）" : "debug (default)"}</th><th>release (<code>--release</code>)</th></tr></thead>
+          <tbody>
+            <tr><td>${isJa ? "整数／シフトのオーバーフロー" : "Integer / shift overflow"}</td><td>${isJa ? "<strong>検出</strong>（実行時にパニック）" : "<strong>Checked</strong> (panics at runtime)"}</td><td>${isJa ? "<strong>ラップ</strong>（2 の補数）" : "<strong>Wraps</strong> (two's complement)"}</td></tr>
+            <tr><td>${isJa ? "ゼロ除算" : "Division by zero"}</td><td>${isJa ? "パニック" : "Panics"}</td><td>${isJa ? "パニック（両モード共通）" : "Panics (both modes)"}</td></tr>
+            <tr><td><code>int</code> ${isJa ? "最小値 / -1" : "min / -1"}</td><td>${isJa ? "パニック" : "Panics"}</td><td>${isJa ? "ラップ" : "Wraps"}</td></tr>
+            <tr><td>${isJa ? "シフト量" : "Shift amount"}</td><td>${isJa ? "検出（ビット幅以上でパニック）" : "Checked (panics if &gt;= bit width)"}</td><td>${isJa ? "ビット幅でマスク" : "Masked to bit width"}</td></tr>
+            <tr><td>${isJa ? "LLVM 最適化" : "LLVM optimization"}</td><td><code>-O0</code></td><td><code>default&lt;O3&gt;</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>${isJa ? "リンク" : "Linking"}</h3>
+      <ul>
+        <li><strong>Windows</strong>: ${isJa ? "配布パッケージに <code>bin/lld-link.exe</code>・<code>lib/winlibs/eris_win_entry.obj</code>・MinGW-w64 インポートライブラリ（<code>libucrt.a</code> など）を同梱しているため、外部の C ツールチェーンや MSVC なしで単体ビルドできます（見つからない場合は <code>clang</code> へフォールバック）。" : "Bundles <code>bin/lld-link.exe</code>, <code>lib/winlibs/eris_win_entry.obj</code>, and MinGW-w64 import libraries (<code>libucrt.a</code>, etc.) so standalone builds need no external C toolchain or MSVC (falls back to <code>clang</code> if missing)."}</li>
+        <li><strong>Linux / macOS</strong>: ${isJa ? "<code>cc</code>（またはツールチェーン内の <code>ld.lld</code>）を使用し、<code>-lm -lpthread -ldl</code> をリンクします。外部 C ライブラリは <code>--link &lt;lib&gt;</code> と必要に応じて <code>-L &lt;dir&gt;</code> で指定します。" : "Uses <code>cc</code> (or toolchain <code>ld.lld</code>) and links <code>-lm -lpthread -ldl</code>. Specify external C libraries with <code>--link &lt;lib&gt;</code> and <code>-L &lt;dir&gt;</code>."}</li>
+      </ul>
+      <pre><code>eris build examples/sdl_window.ers --release --link SDL2 -o sdl_window</code></pre>
+      <h3>${isJa ? "クロスコンパイル" : "Cross-Compilation"}</h3>
+      <p>${isJa ? "<code>--target &lt;triple&gt;</code> を指定すると、対象プラットフォームの SDK・C ランタイムが同梱されないためオブジェクトファイルまでを出力します。" : "With <code>--target &lt;triple&gt;</code>, compilation stops at outputting an object file since target SDKs and C runtimes are not bundled."}</p>
+      <pre><code>eris build --target x86_64-pc-windows-msvc app.ers -o app.obj   # COFF
+eris build --target aarch64-apple-darwin   app.ers -o app.o     # Mach-O
+eris build --target aarch64-unknown-linux-gnu app.ers -o app.o  # ELF
+eris build --target wasm32 app.ers --release -o app.wasm</code></pre>
+      <h3>${isJa ? "CLI サブコマンド" : "CLI Subcommands"}</h3>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Command</th><th>${isJa ? "説明" : "Description"}</th></tr></thead>
           <tbody>
-            <tr><td><code>eris check [&lt;file.ers&gt;]</code></td><td>${isJa ? "モジュール解決と静的型チェックのみ実行" : "Type-check and resolve modules only"}</td></tr>
-            <tr><td><code>eris build [&lt;file.ers&gt;] [-o &lt;out&gt;]</code></td><td>${isJa ? "ネイティブバイナリ / Wasm32 へコンパイル（省略時は eris.toml を参照）" : "Compile to native binary or Wasm32 (uses eris.toml if omitted)"}</td></tr>
-            <tr><td><code>eris run [&lt;file.ers&gt;] [args...]</code></td><td>${isJa ? "一時ビルドしてそのまま実行・終了後削除" : "Compile to temp binary, run with args, and clean up"}</td></tr>
-            <tr><td><code>eris test [&lt;file-or-dir&gt;] [--filter &lt;substr&gt;]</code></td><td>${isJa ? "テストファイルを自動検出して並列・絞り込み実行（v1.3.3 追加）" : "Discover and run test files with optional substring filtering (new in v1.3.3)"}</td></tr>
-            <tr><td><code>eris fmt [--write|-w] [--check]</code></td><td>${isJa ? "JSX・テンプレート対応コードフォーマッタ" : "Code formatter supporting JSX and templates"}</td></tr>
-            <tr><td><code>eris lsp</code></td><td>${isJa ? "LSP 3.17 言語サーバー（stdio・依存の include_dirs 解決対応）" : "LSP 3.17 language server over stdio (supports transitive include_dirs)"}</td></tr>
-            <tr><td><code>eris search [query]</code></td><td>${isJa ? "公式レジストリ（ErisScript/eris-registry）を検索" : "Search ErisScript/eris-registry"}</td></tr>
-            <tr><td><code>eris install [-r [eris.toml] | &lt;pkg&gt;[@ver]]</code></td><td>${isJa ? "eris.toml 依存一括取得 / 個別導入（SHA-256 検証付き）" : "Install dependencies from eris.toml or a registry package (SHA-256 verified)"}</td></tr>
-            <tr><td><code>eris update [@latest | vX.Y.Z | --check | --dir]</code></td><td>${isJa ? "実行中バイナリからインストール先を自動検出し ErisScript 本体を更新" : "Auto-detect install location from self-exe and update ErisScript"}</td></tr>
-            <tr><td><code>eris cache &lt;status|prune|clear&gt;</code></td><td>${isJa ? "ビルドキャッシュ・共有ストアの確認・削除" : "Inspect, prune, or clear build cache &amp; store"}</td></tr>
+            <tr><td><code>eris check [&lt;file.ers&gt;]</code></td><td>${isJa ? "モジュール解決と静的型チェック" : "Module resolution and static type checking"}</td></tr>
+            <tr><td><code>eris build [&lt;file.ers&gt;] [-o &lt;out&gt;]</code></td><td>${isJa ? "ネイティブ / Wasm へコンパイル" : "Compile to native binary / Wasm"}</td></tr>
+            <tr><td><code>eris run [&lt;file.ers&gt;] [args...]</code></td><td>${isJa ? "ビルドして実行（一時バイナリは自動削除）" : "Build and run (temp binary auto-removed)"}</td></tr>
+            <tr><td><code>eris fmt [--write] &lt;files...&gt;</code></td><td>${isJa ? "コード整形" : "Format code"}</td></tr>
+            <tr><td><code>eris lsp</code></td><td>${isJa ? "LSP 3.17 サーバー（stdio）" : "LSP 3.17 server (stdio)"}</td></tr>
+            <tr><td><code>eris test [&lt;file-or-dir&gt;] [--filter &lt;substr&gt;]</code></td><td>${isJa ? "テストファイルの自動検出と実行" : "Discover and run test files"}</td></tr>
+            <tr><td><code>eris search [query]</code></td><td>${isJa ? "公式パッケージレジストリを検索" : "Search the official package registry"}</td></tr>
+            <tr><td><code>eris install -r [eris.toml] | &lt;pkg&gt;[@ver]</code></td><td>${isJa ? "依存関係の一括取得 / レジストリから個別インストール" : "Batch-install from eris.toml or install a registry package"}</td></tr>
+            <tr><td><code>eris update [@latest | vX.Y.Z]</code></td><td>${isJa ? "コンパイラ本体の更新" : "Update the compiler itself"}</td></tr>
           </tbody>
         </table>
       </div>
-      <h3>${isJa ? "主なフラグ" : "Common Flags"}</h3>
-      <pre><code>--debug / --release      # -O0 (overflow checked) / -O3 (wrapping)
--O0 / -O1 / -O2 / -O3    # override optimization level only
---target wasm32          # output WebAssembly module
---cpu native             # LLVM target CPU
---link &lt;lib&gt; -L &lt;dir&gt; -I &lt;dir&gt;
---filter &lt;substr&gt;        # filter tests in eris test
---timings / --no-config  # phase timings / ignore eris.toml [build]
---emit-ir / --dump-mir   # inspect LLVM IR / MIR</code></pre>
+      <h3>${isJa ? "主な環境変数" : "Key Environment Variables"}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>${isJa ? "変数" : "Variable"}</th><th>${isJa ? "説明" : "Description"}</th></tr></thead>
+          <tbody>
+            <tr><td><code>ERIS_HOME</code></td><td>${isJa ? "ErisScript ホームディレクトリ（既定 <code>~/.eris</code>）" : "ErisScript home directory (default <code>~/.eris</code>)"}</td></tr>
+            <tr><td><code>ERIS_BUILD_CACHE</code></td><td>${isJa ? "ビルドキャッシュの保存先" : "Build cache storage directory"}</td></tr>
+            <tr><td><code>ERIS_NO_CACHE=1</code></td><td>${isJa ? "ビルドキャッシュを無効化" : "Disable the build cache"}</td></tr>
+            <tr><td><code>ERIS_C_INCLUDE</code></td><td>${isJa ? "<code>c:</code> ヘッダインポート時の追加インクルードパス" : "Extra include path when importing <code>c:</code> headers"}</td></tr>
+            <tr><td><code>ERIS_RUNTIME</code></td><td>${isJa ? "リンクするランタイムライブラリを明示指定" : "Explicitly specify the runtime library to link"}</td></tr>
+            <tr><td><code>ERIS_TIMINGS=1</code></td><td>${isJa ? "コンパイル各フェーズの時間を表示" : "Print timing for each compilation phase"}</td></tr>
+            <tr><td><code>ERIS_VERIFY_IR=1</code></td><td>${isJa ? "LLVM IR 検証を有効化" : "Enable LLVM IR verification"}</td></tr>
+            <tr><td><code>ERIS_LANG=ja</code></td><td>${isJa ? "診断メッセージの言語" : "Language for diagnostic messages"}</td></tr>
+          </tbody>
+        </table>
+      </div>
     `,
     lang: `
-      <h2>${isJa ? "言語仕様・JSX・プロトタイプ拡張" : "Language Features, JSX & Prototypes"}</h2>
-      <ul>
-        <li>${isJa ? "JavaScript 準拠の構文・ASI・<code>number</code>=<code>float64</code>、<code>int</code>=<code>int64</code>" : "JavaScript syntax &amp; ASI; <code>number</code>=<code>float64</code>, <code>int</code>=<code>int64</code>"}</li>
-        <li>${isJa ? "<code>any</code> / <code>unknown</code> / <code>undefined</code> なし。Null 安全な <code>T?</code>・<code>?.</code>・<code>??</code>" : "No <code>any</code>, <code>unknown</code>, or <code>undefined</code>; null-safe <code>T?</code>, <code>?.</code>, <code>??</code>"}</li>
-        <li>${isJa ? "<code>struct</code> は C 互換レイアウトの値型（コピー意味論・RC ゼロ）" : "<code>struct</code> provides C-compatible value types (copy semantics, zero RC overhead)"}</li>
-        <li>${isJa ? "v1.3.3 追加: <code>export { a, b as c } from \"./mod\"</code> 再エクスポート、クラスフィールド型推論、クロージャフィールド代入・呼び出し" : "New in v1.3.3: <code>export { a, b as c } from \"./mod\"</code> re-exports, class field type inference, and closure field assignment/invocation"}</li>
-        <li>${isJa ? "JS プロトタイプ拡張: <code>String.{trimStart, trimEnd, repeat, padStart, padEnd, lastIndexOf}</code>、<code>Array.{isEmpty, reverse, fill, concat}</code>" : "Prototype extensions: <code>String.{trimStart, trimEnd, repeat, padStart, padEnd, lastIndexOf}</code>, <code>Array.{isEmpty, reverse, fill, concat}</code>"}</li>
-      </ul>
-      <h3>${isJa ? "仮想 DOM なし JSX" : "Zero-VDOM JSX"}</h3>
-      <p>${isJa ? "JSX はパーサー段階でチェーンメソッドへ直接展開されます。仮想 DOM の差分計算やヒープ負荷がありません。" : "JSX lowers directly to fluent method chains at parse time — no virtual DOM diffing overhead."}</p>
-      <pre><code>// JSX input
-&lt;Card padding={16} bg="#162033"&gt;
-  &lt;Text text="Hello" fontSize={18} /&gt;
-&lt;/Card&gt;
+      <h2>${isJa ? "特徴・言語仕様・JSX" : "Features, Language Spec & JSX"}</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>${isJa ? "項目" : "Area"}</th><th>${isJa ? "内容" : "Details"}</th></tr></thead>
+          <tbody>
+            <tr><td>${isJa ? "構文" : "Syntax"}</td><td>${isJa ? "JavaScript そのまま。型注記は <code>: 型</code>。JSX は仮想 DOM なしでチェーンメソッドへ直接展開" : "JavaScript as-is. Type annotations use <code>: Type</code>. JSX lowers directly to chained methods without a virtual DOM"}</td></tr>
+            <tr><td>${isJa ? "型" : "Types"}</td><td>${isJa ? "静的型付け。<code>any</code> / <code>unknown</code> なし。<code>number</code> = <code>float64</code>、<code>int</code> = <code>int64</code>" : "Statically typed. No <code>any</code> / <code>unknown</code>. <code>number</code> = <code>float64</code>, <code>int</code> = <code>int64</code>"}</td></tr>
+            <tr><td><code>null</code></td><td>${isJa ? "<code>undefined</code> なし。<code>null</code> は <code>T?</code> 型と <code>?.</code> / <code>??</code> で安全に扱う" : "No <code>undefined</code>. <code>null</code> is handled safely via <code>T?</code> and <code>?.</code> / <code>??</code>"}</td></tr>
+            <tr><td>${isJa ? "値型" : "Value types"}</td><td>${isJa ? "<code>struct</code> は C レイアウト互換の値型（インライン格納・コピー意味論）" : "<code>struct</code> is a C-layout-compatible value type (inline storage, copy semantics)"}</td></tr>
+            <tr><td>${isJa ? "メモリ" : "Memory"}</td><td>${isJa ? "参照カウント＋適応的循環参照回収" : "Reference counting + adaptive cycle collection"}</td></tr>
+            <tr><td>${isJa ? "並列" : "Concurrency"}</td><td>${isJa ? "<code>async</code> / <code>await</code> を複数コアで実行" : "<code>async</code> / <code>await</code> running across multiple cores"}</td></tr>
+            <tr><td>${isJa ? "C 互換" : "C interop"}</td><td>${isJa ? "C ヘッダを直接 <code>import</code>。生ポインタと C 呼び出しは <code>unsafe {}</code> 内のみ" : "Direct <code>import</code> of C headers. Raw pointers and C calls allowed only inside <code>unsafe {}</code>"}</td></tr>
+            <tr><td>${isJa ? "出力" : "Output"}</td><td>${isJa ? "ネイティブバイナリ / WebAssembly（<code>--target wasm32</code>）" : "Native binary / WebAssembly (<code>--target wasm32</code>)"}</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>${isJa ? "C 相互運用の例" : "C Interop Example"}</h3>
+      <pre><code>import { strlen, printf } from "c:string.h";
+import { printf as cprintf } from "c:stdio.h";
 
-// Lowered directly to:
-Card().padding(16).bg("#162033").child(
-  Text().text("Hello").fontSize(18)
-)</code></pre>
+unsafe {
+  console.log(strlen("hello, libc")); // 11
+  cprintf("n=%d s=%s\\n", 42, "eris");
+}</code></pre>
+      <h3>${isJa ? "JSX（仮想 DOM なし・チェーンメソッドへ直接展開）" : "JSX (No virtual DOM; lowers directly to chained methods)"}</h3>
+      <pre><code>&lt;Window title="ErisScript" width={960} height={600}&gt;
+  &lt;Card padding={18} bg="#162033" radius={12}&gt;
+    &lt;Text text="Hello" fontSize={22} color="#F8FAFC" /&gt;
+    &lt;Button width={196} height={38} text="Build" bg="#F43F5E" /&gt;
+  &lt;/Card&gt;
+&lt;/Window&gt;</code></pre>
     `,
     toml: `
-      <h2>${isJa ? "eris.toml プロジェクト設定" : "eris.toml Configuration"}</h2>
-      <p>${isJa ? "コンパイラのほぼ全オプションを <code>[build]</code> セクションで宣言でき、引数なしの <code>eris build</code> / <code>eris run</code> / <code>eris check</code> に対応しています。v1.3.3 から <code>c_sources</code> / <code>c_flags</code> の推移的ビルドにも対応しました。" : "Configure compiler options declaratively under <code>[build]</code> and run fileless <code>eris build</code> / <code>eris run</code> / <code>eris check</code>. v1.3.3 adds transitive <code>c_sources</code> and <code>c_flags</code> compilation."}</p>
+      <h2>${isJa ? "パッケージと共有ストア（eris.toml）" : "Packages & Shared Store (eris.toml)"}</h2>
+      <p>${isJa ? "マシン全体で 1 つの Eris ホーム（<code>$ERIS_HOME</code>、既定 <code>~/.eris</code>）を共有します。" : "A single Eris home (<code>$ERIS_HOME</code>, default <code>~/.eris</code>) is shared across the entire machine."}</p>
+      <pre><code>~/.eris/store/&lt;name&gt;/&lt;version&gt;/   # ${isJa ? "依存ソース（name+version ごとに 1 コピー）" : "Dependency source (1 copy per name+version)"}
+~/.eris/build-cache/              # ${isJa ? "オブジェクトキャッシュ（ERIS_BUILD_CACHE で変更可）" : "Object cache (configurable via ERIS_BUILD_CACHE)"}</code></pre>
+      <h3>${isJa ? "eris.toml の例" : "Example eris.toml"}</h3>
       <pre><code>[package]
-name = "my-app"
+name = "app-a"
 version = "0.1.0"
-entry = "src/main.ers"
+eris = "1.0"                   # ${isJa ? "任意（互換性通知用）" : "Optional (for compatibility notices)"}
+main = "src/main.ers"          # ${isJa ? "省略時は lib.ers / src/lib.ers / main.ers / src/main.ers を探索" : "Defaults to lib.ers / src/lib.ers / main.ers / src/main.ers"}
 
 [build]
-out = "dist/my-app"
-mode = "release"
-opt_level = 3
-cpu = "native"
-timings = true
+out = "dist/app"
+release = true
 # target = "wasm32"
-# c_sources = ["native/bridge.c"]
-# c_flags = ["-O2", "-I./native"]
+# cpu = "native"
+# opt_level = 3
 # link = ["wgpu_native"]
 # link_dirs = ["/path/to/lib"]
 # include_dirs = ["/path/to/include"]
+# timings = true
 
 [dependencies]
-eris-wgpu = "0.3.0"        # from ErisScript/eris-registry
-# my_lib = { path = "../my-lib" }
-# git_dep = { git = "https://github.com/..." }</code></pre>
+greeter = { version = "0.1.0", path = "../greeter" }
+widget  = { version = "1.2.0", git = "https://example.com/widget.git", rev = "v1.2.0" }</code></pre>
+      <h3>${isJa ? "動作の要点" : "Key Behavior"}</h3>
+      <ul>
+        <li>${isJa ? "<code>import { greet } from \"greeter\"</code> は共有ストア内のコピーを参照する（プロジェクトごとに依存ソースを複製しない）" : "<code>import { greet } from \"greeter\"</code> references the copy in the shared store (dependency source is not duplicated per project)"}</li>
+        <li>${isJa ? "<code>eris pkg resolve</code> で依存をストアへ取得し、<code>eris.lock</code> を生成する" : "<code>eris pkg resolve</code> fetches dependencies into the store and generates <code>eris.lock</code>"}</li>
+        <li>${isJa ? "プロジェクトディレクトリで引数なしの <code>eris build</code> を実行すると、依存を解決してビルドする" : "Running <code>eris build</code> with no arguments inside a project directory resolves dependencies and builds"}</li>
+        <li>${isJa ? "<code>eris cache status | prune | clear</code> でキャッシュの確認・整理・削除が可能" : "<code>eris cache status | prune | clear</code> inspects, prunes, or clears the cache"}</li>
+        <li>${isJa ? "コールドビルド計測時は <code>ERIS_NO_CACHE=1</code> を使う" : "Use <code>ERIS_NO_CACHE=1</code> when measuring cold builds"}</li>
+      </ul>
+      <p>${isJa ? "実動デモは <code>examples/pkg-demo/</code> にあります。" : "A working demo is available in <code>examples/pkg-demo/</code>."}</p>
+      <h3>${isJa ? "関連コマンド" : "Related Commands"}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>${isJa ? "説明" : "Description"}</th></tr></thead>
+          <tbody>
+            <tr><td><code>eris pkg resolve [&lt;dir&gt;]</code></td><td>${isJa ? "依存関係を解決して共有ストアへ取得し <code>eris.lock</code> を生成" : "Resolve dependencies into the shared store and generate <code>eris.lock</code>"}</td></tr>
+            <tr><td><code>eris cache status</code></td><td>${isJa ? "キャッシュ状態の確認" : "Check cache status"}</td></tr>
+            <tr><td><code>eris cache prune</code></td><td>${isJa ? "古いキャッシュの整理" : "Prune old cache entries"}</td></tr>
+            <tr><td><code>eris cache clear</code></td><td>${isJa ? "キャッシュの全削除" : "Delete all cached files"}</td></tr>
+            <tr><td><code>eris install -r [eris.toml]</code></td><td>${isJa ? "<code>eris.toml</code> の依存を一括取得" : "Batch-install dependencies from <code>eris.toml</code>"}</td></tr>
+            <tr><td><code>eris install &lt;pkg&gt;[@ver]</code></td><td>${isJa ? "レジストリから個別インストール" : "Install an individual package from the registry"}</td></tr>
+            <tr><td><code>eris search [query]</code></td><td>${isJa ? "公式レジストリを検索" : "Search the official registry"}</td></tr>
+            <tr><td><code>eris update [@latest | vX.Y.Z]</code></td><td>${isJa ? "コンパイラ本体の更新" : "Update the compiler itself"}</td></tr>
+          </tbody>
+        </table>
+      </div>
     `,
     std: `
       <h2>${isJa ? "標準ライブラリ（std:*）全 API 一覧" : "Standard Library (std:*) API Reference"}</h2>
-      <p>${isJa ? "全 21 モジュールを同梱。すべて ErisScript + 最小 C11 ランタイムで実装されています（脱 Rust 完了）。" : "21 built-in modules implemented in ErisScript + minimal C11 runtime (zero Rust)."}</p>
+      <p>${isJa ? "全 21 モジュールを同梱。すべて ErisScript + 最小 C11 ランタイムで実装されています。" : "21 built-in modules implemented in ErisScript + minimal C11 runtime."}</p>
       <div class="std-grid">${stdCards}</div>
       ${renderSearchableApi("std", STD_API_ROWS, isJa)}
     `,
@@ -725,19 +884,19 @@ function renderAuditNotes() {
   const el = document.getElementById("bench-audit-notes");
   if (!el) return;
   const cards = currentLang === "ja" ? [
-    ["structs — TBAA 最適化で 4.36× 高速化（v1.3.3）", "<code>selfhost/codegen.ers</code> の <code>OP.PlaceLoad</code> / <code>OP.PlaceStore</code> で配列要素バッファへ <code>!tbaa !3</code>（<code>eris_arr_elem</code>）メタデータを付与。LLVM が配列ヘッダ <code>data</code> ポインタ（<code>0x50(%rbx)</code>）を 50M 回ループ外へ巻き上げ可能になり、<code>0.8038s → 0.1845s</code>（Rust 比 <strong>1.73× 高速</strong>・<code>gcc -O3</code> と同等）へ大幅改善しました。"],
-    ["fib(40) — 漸化式変換（呼び出し 29× 高速ではない）", "CLI 実行時引数（<code>args[0]</code>）で検証し定数畳み込みではないことを確認済み。1 段自己再帰インライン化＋LLVM CSE により <code>fib(n-2) + 2*fib(n-3) + fib(n-4)</code> へ変換され、呼び出し回数自体が <code>O(1.618^n) → O(1.466^n)</code> へ削減されています。"],
-    ["intloop — urem 高速経路 vs srem", "<code>--release</code> では <code>(lhs | rhs) &gt;= 0</code> 時に符号なし <code>urem</code>（<code>mul</code> 4 命令）へ分岐します（負値は <code>srem</code>）。Rust <code>0.6199s</code> / C <code>0.6425s</code> に対して <code>0.5564s</code>（<strong>1.11×</strong> / <strong>1.15×</strong>）。"],
-    ["sieve — Rust / C と誤差範囲で同等", "ErisScript <code>0.5292 ± 0.0471s</code> vs Rust <code>0.5479 ± 0.0303s</code> vs C <code>0.5491 ± 0.0401s</code>（比率 <code>1.04×</code>）。分布が重なっており誤差範囲内です。"],
-    ["strings — 遅延分割ビューの設計差", "<code>split(&quot;e&quot;)</code> が <code>FLAG_LAZY_SPLIT</code> による遅延ビューを使うため、全要素を即時確保する Rust <code>0.8915s</code> / C <code>0.6257s</code> とは戦略が異なります（最終出力は完全一致）。"],
-    ["hello — 起動遅延と正確なサイズ", "2〜3 ms の起動コストのみのため計算比較から分離。v1.3.3 実測は <code>strip</code> 後 <code>100,496 B (98.1 KB)</code>、非 strip <code>113,912 B (111.2 KB)</code> です。"],
+    ["1. fib — 「関数呼び出しが 20〜30 倍速い」のではない", "定数畳み込みではないことを実行時 CLI 引数で確認済み。純粋な 1 引数・整数自己再帰関数を 1 段インライン化し、LLVM の CSE が重複呼び出しをまとめることで漸化式が <code>fib(n) = fib(n-2) + 2*fib(n-3) + fib(n-4)</code> に変換されます。計算量は <code>O(1.618^n) → O(1.466^n)</code> へ削減されています。これは最適化の結果であり、生の関数呼び出し性能ではありません。"],
+    ["2. structs — v1.3.3 で大幅改善", "v1.3.0 時点では Rust 比 <code>0.39×</code>（2.55× 低速）でした。v1.3.3 で配列要素アクセスに TBAA メタデータを付与し、LLVM が非エイリアスを証明できるようになった結果、LICM と SLP ベクトル化が有効になり <strong>4.36× 高速化</strong>（Rust 比 <strong>1.73×</strong>、C と同等）しています。"],
+    ["3. intloop — urem vs srem", "ErisScript の <code>--release</code> は非負時に符号なし剰余 <code>urem</code> の高速経路を使います。Rust は符号付き <code>srem</code> を生成するため、命令数に差が出ます（<code>0.5564s</code> vs Rust <code>0.6199s</code> / C <code>0.6425s</code>）。"],
+    ["4. strings — 遅延分割ビュー", "ErisScript の <code>s.split(...)</code> は <code>FLAG_LAZY_SPLIT</code> による遅延分割ビューです。Rust の <code>split().collect::&lt;Vec&lt;_&gt;&gt;()</code> のように全スライスを即時構築する実装とはデータ構造戦略が異なります。最終的な出力結果は一致しています。"],
+    ["5. sieve — 誤差範囲で同等", "ErisScript <code>0.5292 ± 0.0471s</code> vs Rust <code>0.5479 ± 0.0303s</code> vs C <code>0.5491 ± 0.0401s</code>。分布が重なっており、Rust / C と実質同等です。"],
+    ["6. hello — 性能比較ではなく参考値", "実行時間が数 ms の起動遅延のみのため、性能比較ではなくバイナリサイズと起動コストの参考値として扱っています（<code>strip</code> 後 <code>100,496 B / 98.1 KB</code>、非 strip <code>113,912 B</code>）。再現: <code>ERIS_NO_CACHE=1 eris build bench/fib.ers --release -o /tmp/fib &amp;&amp; /tmp/fib 40</code>"],
   ] : [
-    ["structs — 4.36× speedup via TBAA (v1.3.3)", "Attached <code>!tbaa !3</code> (<code>eris_arr_elem</code>) metadata to <code>OP.PlaceLoad</code>/<code>OP.PlaceStore</code> array element accesses in <code>selfhost/codegen.ers</code>. LLVM now hoists the <code>data</code> pointer (<code>0x50(%rbx)</code>) out of the 50M loop and promotes/vectorizes all 30 doubles: <code>0.8038s → 0.1845s</code> (<strong>1.73× faster than Rust</strong>, matching <code>gcc -O3</code>)."],
-    ["fib(40) — Recurrence transform (NOT 29× raw calls)", "Verified via runtime CLI arg (<code>args[0]</code>) and <code>objdump -d</code>. 1-level pure self-recursion inlining + LLVM CSE rewrites the recurrence to <code>fib(n-2) + 2*fib(n-3) + fib(n-4)</code>, cutting call count from <code>O(1.618^n)</code> to <code>O(1.466^n)</code>."],
-    ["intloop — urem fast path vs srem", "<code>--release</code> branches to unsigned <code>urem</code> (4-op <code>mul</code> chain) when operands are non-negative, achieving <code>0.5564s</code> vs Rust <code>0.6199s</code> (<strong>1.11×</strong>) and C <code>0.6425s</code> (<strong>1.15×</strong>)."],
-    ["sieve — Statistically tied with Rust &amp; C", "ErisScript <code>0.5292 ± 0.0471s</code> vs Rust <code>0.5479 ± 0.0303s</code> vs C <code>0.5491 ± 0.0401s</code> (<code>1.04×</code>, within noise)."],
-    ["strings — Lazy split view strategy", "ErisScript's <code>split(&quot;e&quot;)</code> uses a lazy view (<code>FLAG_LAZY_SPLIT</code>), unlike eager allocation in Rust (<code>0.8915s</code>) and C (<code>0.6257s</code>). Final outputs match identically."],
-    ["hello — Startup latency &amp; exact size", "Separated from compute benchmarks. Current v1.3.3 size is <code>100,496 B (98.1 KB)</code> stripped / <code>113,912 B (111.2 KB)</code> unstripped."],
+    ["1. fib — NOT \"20–30× faster function calls\"", "Verified not to be constant folding via runtime CLI argument input. Pure 1-argument integer self-recursion is inlined by 1 level and LLVM CSE merges duplicate calls, rewriting the recurrence to <code>fib(n) = fib(n-2) + 2*fib(n-3) + fib(n-4)</code>. Time complexity drops from <code>O(1.618^n)</code> to <code>O(1.466^n)</code>. This reflects an optimization, not raw call speed."],
+    ["2. structs — Major improvement in v1.3.3", "At v1.3.0, this was <code>0.39×</code> vs Rust (2.55× slower). In v1.3.3, attaching TBAA metadata to array element accesses allowed LLVM to prove non-aliasing, enabling LICM and SLP vectorization for a <strong>4.36× speedup</strong> (<strong>1.73×</strong> vs Rust, matching C)."],
+    ["3. intloop — urem vs srem", "ErisScript <code>--release</code> takes an unsigned remainder <code>urem</code> fast path for non-negative values. Rust emits signed <code>srem</code>, creating a difference in instruction count (<code>0.5564s</code> vs Rust <code>0.6199s</code> / C <code>0.6425s</code>)."],
+    ["4. strings — Lazy split view", "ErisScript's <code>s.split(...)</code> uses a lazy split view via <code>FLAG_LAZY_SPLIT</code>. This differs from eagerly building all slices like Rust's <code>split().collect::&lt;Vec&lt;_&gt;&gt;()</code>. Final output matches identically."],
+    ["5. sieve — Tied within noise", "ErisScript <code>0.5292 ± 0.0471s</code> vs Rust <code>0.5479 ± 0.0303s</code> vs C <code>0.5491 ± 0.0401s</code>. Distributions overlap, making it effectively equal to Rust / C."],
+    ["6. hello — Reference value, not a comparison", "Only a few ms of startup latency, so treated as a binary size and startup reference (<code>100,496 B / 98.1 KB</code> stripped, <code>113,912 B</code> unstripped). Reproduce: <code>ERIS_NO_CACHE=1 eris build bench/fib.ers --release -o /tmp/fib &amp;&amp; /tmp/fib 40</code>"],
   ];
   el.innerHTML = cards.map(([h, p]) => `<article class="audit-card"><h3>${h}</h3><p>${p}</p></article>`).join("");
 }
@@ -885,6 +1044,9 @@ function applyLang(lang) {
   currentLang = lang === "en" ? "en" : "ja";
   localStorage.setItem("eris_lang", currentLang);
   document.documentElement.lang = currentLang;
+  document.title = currentLang === "ja"
+    ? "ErisScript — JavaScript の書き味を捨てずに、ネイティブの性能と予測可能性を手に入れる。"
+    : "ErisScript — Keep the feel of JavaScript, get native performance and predictability.";
   document.getElementById("lang-toggle").textContent = currentLang === "ja" ? "EN" : "日本語";
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.dataset.i18n;
