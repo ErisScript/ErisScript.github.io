@@ -4,34 +4,65 @@ const ORG_URL = "https://github.com/ErisScript";
 const REGISTRY_RAW_INDEX = "https://raw.githubusercontent.com/ErisScript/eris-registry/main/index.json";
 const REGISTRY_RAW_SEARCH = "https://raw.githubusercontent.com/ErisScript/eris-registry/main/site/data/search.json";
 
-// ==================== Audited v1.3.0 / v1.3.1 Benchmark Data ====================
-// 1 warmup + 9 interleaved round-robin runs on Linux x64 (Ubuntu 24.04 VM).
+// ==================== Verified v1.3.3 Benchmark Data ====================
+// Linux x64 (Ubuntu 24.04 VM), eris 1.3.3 --release (ERIS_NO_CACHE=1) vs rustc -O vs gcc -O3.
+// Interleaved round-robin after 1 warmup (structs: 9 runs, others: 5 runs).
 const BENCH_DATA = [
-  { name: "fib(38) [CLI arg]",      eris: 0.0087, sd: 0.0004, min: 0.0084, max: 0.0097, rust: 0.1745, c: 0.1721, vsRust: "20.04×", vsC: "19.76×", ct: "0.242s", size: "134,520 / 116,952 B", tone: "info", noteJa: "20.04× vs Rust（漸化式変換）", noteEn: "20.04× vs Rust (recurrence opt)" },
-  { name: "fib(40) [CLI arg]",      eris: 0.0159, sd: 0.0018, min: 0.0144, max: 0.0198, rust: 0.4390, c: 0.4403, vsRust: "27.66×", vsC: "27.74×", ct: "0.242s", size: "134,520 / 116,952 B", tone: "info", noteJa: "27.66× vs Rust（漸化式変換）", noteEn: "27.66× vs Rust (recurrence opt)" },
-  { name: "sieve (10×10⁷)",         eris: 0.5088, sd: 0.0242, min: 0.4768, max: 0.5617, rust: 0.5133, c: 0.6223, vsRust: "1.01×",  vsC: "1.22×",  ct: "0.117s", size: "113,912 / 100,496 B", tone: "tie",  noteJa: "1.01×（誤差範囲・Rust 同等）", noteEn: "1.01× (within noise, ~tie)" },
-  { name: "intloop (10⁸)",          eris: 0.5559, sd: 0.0099, min: 0.5428, max: 0.5696, rust: 0.6276, c: 0.6451, vsRust: "1.13×",  vsC: "1.16×",  ct: "0.105s", size: "113,912 / 100,496 B", tone: "ok",   noteJa: "1.13× vs Rust（urem 高速経路）", noteEn: "1.13× vs Rust (urem fast path)" },
-  { name: "strings (300×800KB)",    eris: 0.3045, sd: 0.0221, min: 0.2920, max: 0.3652, rust: 0.8606, c: 0.6850, vsRust: "2.83×",  vsC: "2.25×",  ct: "0.111s", size: "118,008 / 104,592 B", tone: "ok",   noteJa: "2.83× vs Rust（遅延分割ビュー）", noteEn: "2.83× vs Rust (lazy split view)" },
-  { name: "structs (Vec3[10]×50M)", eris: 0.8038, sd: 0.0311, min: 0.7943, max: 0.8817, rust: 0.3148, c: 0.1891, vsRust: "0.39×",  vsC: "0.24×",  ct: "0.135s", size: "113,912 / 100,496 B", tone: "warn", noteJa: "0.39×（Rust 比 2.55× 低速）", noteEn: "0.39× (2.55× slower than Rust)" },
-  { name: "hello (startup only)",   eris: 0.0027, sd: 0.0008, min: 0.0024, max: 0.0050, rust: 0.0030, c: 0.0025, vsRust: "—",      vsC: "—",      ct: "0.092s", size: "113,912 / 100,496 B", tone: "tie",  noteJa: "起動遅延のみ（98.1 KB strip）", noteEn: "Startup only (98.1 KB strip)" },
+  { name: "structs (Vec3[10]×50M)", eris: 0.1845, sd: 0.0075, min: 0.1779, max: 0.2037, rust: 0.3193, c: 0.1859, vsRust: "1.73×",  vsC: "1.01×",  ct: "0.142s", size: "113,912 / 100,496 B", tone: "success", noteJa: "1.73× vs Rust（TBAA LICM/SIMD）", noteEn: "1.73× vs Rust (TBAA LICM/SIMD)" },
+  { name: "intloop (10⁸)",          eris: 0.5564, sd: 0.0158, min: 0.5287, max: 0.5708, rust: 0.6199, c: 0.6425, vsRust: "1.11×",  vsC: "1.15×",  ct: "0.101s", size: "113,912 / 100,496 B", tone: "success", noteJa: "1.11× vs Rust（urem 高速経路）", noteEn: "1.11× vs Rust (urem fast path)" },
+  { name: "sieve (10×10⁷)",         eris: 0.5292, sd: 0.0471, min: 0.5150, max: 0.6249, rust: 0.5479, c: 0.5491, vsRust: "1.04×",  vsC: "1.04×",  ct: "0.105s", size: "113,912 / 100,496 B", tone: "muted",   noteJa: "1.04×（誤差範囲・同等）", noteEn: "1.04× (within noise)" },
+  { name: "strings (300×800KB)",    eris: 0.2977, sd: 0.0727, min: 0.2876, max: 0.4255, rust: 0.8915, c: 0.6257, vsRust: "2.99×",  vsC: "2.10×",  ct: "0.117s", size: "118,008 / 104,592 B", tone: "success", noteJa: "2.99× vs Rust（遅延分割ビュー）", noteEn: "2.99× vs Rust (lazy split view)" },
+  { name: "fib(40) [CLI arg]",      eris: 0.0143, sd: 0.0003, min: 0.0139, max: 0.0147, rust: 0.4220, c: 0.3503, vsRust: "29.50×", vsC: "24.49×", ct: "0.231s", size: "134,608 / 116,952 B", tone: "info",    noteJa: "29.50× vs Rust（漸化式変換）", noteEn: "29.50× vs Rust (recurrence opt)" },
+  { name: "hello (startup only)",   eris: 0.0025, sd: 0.0003, min: 0.0023, max: 0.0031, rust: 0.0027, c: 0.0022, vsRust: "—",      vsC: "—",      ct: "0.090s", size: "113,912 / 100,496 B", tone: "muted",   noteJa: "起動遅延のみ（98.1 KB strip）", noteEn: "Startup only (98.1 KB strip)" },
 ];
 
 // ==================== Verified Code Snippets ====================
 const CODE = {
+  heroHello: `struct Vec3 {
+  x: float;
+  y: float;
+  z: float;
+}
+
+function dot(a: Vec3, b: Vec3): float {
+  return a.x * b.x + a.y * b.y + a.z * b.z;
+}
+
+const a: Vec3 = { x: 1.0, y: 2.0, z: 3.0 };
+const b: Vec3 = { x: 4.0, y: 5.0, z: 6.0 };
+console.log(\`dot = \${dot(a, b)}\`); // dot = 32`,
+  heroCli: `# Build & run natively with LLVM 18
+$ eris build hello.ers --release -o hello
+$ ./hello
+hello
+
+# Run test suites & type check
+$ eris test
+$ eris check src/main.ers
+
+# Search & install from official registry
+$ eris search eris-wgpu
+$ eris install -r eris.toml`,
+  heroWasm: `# Compile pure ErisScript to WebAssembly
+$ eris build core.ers --target wasm32 --release -o core.wasm
+
+# Use the built module from browser, Zed, or VS Code
+$ ls -lh core.wasm
+-rwxr-xr-x 1 user user 2.1K core.wasm`,
   jsxShort: `// JSX lowers directly to chained methods (zero VDOM)
-const testsSig = signal(87);
-const statusLabel = computed(() => \`TESTS: \${testsSig.get()}/87 PASS\`);
+const testsSig = signal(92);
+const statusLabel = computed(() => \`TESTS: \${testsSig.get()}/92 PASS\`);
 
 function buildJsxDashboard(): UiNode {
   return (
     <Window
-      title="ErisScript v1.3.1  //  std:ui + wgpu-native"
+      title="ErisScript v1.3.3  //  std:ui + wgpu-native"
       width={960} height={600} padding={20} gap={12}
       bg="#0F172A" borderColor="#334155" borderWidth={1} radius={14}
     >
       <HStack height={144} gap={14}>
         <Card flex={3} padding={18} gap={10} bg="#162033" radius={12}>
-          <Text text="ErisScript v1.3.1" fontSize={22} color="#F8FAFC" />
+          <Text text="ErisScript v1.3.3" fontSize={22} color="#F8FAFC" />
           <Text text="Self-hosted LLVM 18 AOT / Zero Rust / WebGPU UI" fontSize={12} color="#94A3B8" />
           <HStack height={38} gap={12}>
             <Button width={196} height={38} text="eris build --release" bg="#F43F5E" color="#FFFFFF" radius={8} />
@@ -41,7 +72,7 @@ function buildJsxDashboard(): UiNode {
         <Card flex={2} padding={16} gap={8} bg="#162033" radius={12}>
           <Text text="Release Health" fontSize={14} color="#CBD5E1" />
           <Badge height={26} text={statusLabel.get()} bg="#132A24" color="#34D399" radius={13} />
-          <Badge height={26} text="Linux RSS Leak: 0 KB" bg="#14233A" color="#60A5FA" radius={13} />
+          <Badge height={26} text="structs vs Rust: 1.73x" bg="#14233A" color="#60A5FA" radius={13} />
         </Card>
       </HStack>
     </Window>
@@ -50,14 +81,14 @@ function buildJsxDashboard(): UiNode {
   chainShort: `// Fluent chained-method API (produces the EXACT same UiNode tree)
 function buildChainedDashboard(): UiNode {
   return Window()
-    .title("ErisScript v1.3.1  //  std:ui + wgpu-native")
+    .title("ErisScript v1.3.3  //  std:ui + wgpu-native")
     .width(960).height(600).padding(20).gap(12)
     .bg("#0F172A").borderColor("#334155").borderWidth(1).radius(14)
     .child(
       HStack().height(144).gap(14)
         .child(
           Card().flex(3).padding(18).gap(10).bg("#162033").radius(12)
-            .child(Text().text("ErisScript v1.3.1").fontSize(22).color("#F8FAFC"))
+            .child(Text().text("ErisScript v1.3.3").fontSize(22).color("#F8FAFC"))
             .child(Text().text("Self-hosted LLVM 18 AOT / Zero Rust / WebGPU UI").fontSize(12).color("#94A3B8"))
             .child(
               HStack().height(38).gap(12)
@@ -69,7 +100,7 @@ function buildChainedDashboard(): UiNode {
           Card().flex(2).padding(16).gap(8).bg("#162033").radius(12)
             .child(Text().text("Release Health").fontSize(14).color("#CBD5E1"))
             .child(Badge().height(26).text(statusLabel.get()).bg("#132A24").color("#34D399").radius(13))
-            .child(Badge().height(26).text("Linux RSS Leak: 0 KB").bg("#14233A").color("#60A5FA").radius(13))
+            .child(Badge().height(26).text("structs vs Rust: 1.73x").bg("#14233A").color("#60A5FA").radius(13))
         )
     );
 }`,
@@ -91,7 +122,7 @@ LD_LIBRARY_PATH=/path/to/wgpu-native/lib /tmp/wgpu_ui_app docs/images/wgpu_ui_de
 const router = new HttpRouter()
   .get("/ping", (req: HttpRequest): HttpResponse => HttpResponse.text("pong"))
   .get("/api/info", (req: HttpRequest): HttpResponse =>
-    HttpResponse.json('{"lang":"ErisScript","version":"1.3.0"}')
+    HttpResponse.json('{"lang":"ErisScript","version":"1.3.3"}')
   )
   .post("/echo", (req: HttpRequest): HttpResponse => HttpResponse.text(req.body));
 
@@ -131,23 +162,29 @@ const I18N = {
     "nav.registry": "レジストリ",
     "nav.examples": "作例",
     "nav.benchmarks": "ベンチマーク",
-    "hero.eyebrow": "ErisScript 公式サイト",
     "hero.title": "JavaScript の構文のまま、ネイティブへ。",
-    "hero.lead": "静的型付け・LLVM 18 AOT コンパイル・完全セルフホスト言語。VM も JIT も挟まず機械語と WebAssembly へ直接変換し、仮想 DOM なしの JSX で wgpu-native UI も構築できます。",
+    "hero.lead": "静的型付け・LLVM 18 AOT コンパイル・完全セルフホスト言語。VM も JIT も挟まず機械語と WebAssembly へ直接変換し、仮想 DOM なしの JSX で wgpu-native UI や 2D ゲームも構築できます。",
     "hero.ctaDocs": "ドキュメントを読む",
     "hero.ctaRegistry": "パッケージを探す",
-    "hero.ctaDownload": "ダウンロード",
-    "metric.aot": "ネイティブ AOT &amp; Wasm32",
-    "metric.size": "hello stripped（非 strip 111.2 KB）",
-    "metric.tests": "言語テスト &amp; 固定点セルフホスト",
-    "metric.zero": "Rust 依存・VM・仮想 DOM",
+    "hero.ctaDownload": "v1.3.3 ダウンロード",
+    "spec.aot": "ネイティブ AOT &amp; Wasm32",
+    "spec.size": "hello stripped（非 strip 111.2 KB）",
+    "spec.tests": "言語テスト &amp; 固定点 stage2=stage3",
+    "spec.structs": "structs vs Rust（v1.3.3 TBAA 最適化）",
+    "eco.title": "エコシステム",
+    "eco.desc": "ErisScript Organization で管理する公式リポジトリ群。",
+    "eco.compiler": "セルフホストコンパイラ・C11 ランタイム・21 標準モジュール",
+    "eco.wgpu": "wgpu-native 2D GPU 描画ライブラリ（事前コンパイル済みブリッジ同梱）",
+    "eco.eriten": "Ebiten v2 互換 2D ゲームエンジン（テキスト・ベクタ・オーディオ）",
+    "eco.editors": "VS Code / Open VSX / Zed / Neovim 公式拡張（Wasm コア搭載）",
+    "eco.registry": "SHA-256 検証付き公式パッケージインデックス",
     "showcase.title": "std:ui + wgpu-native GUI デモ",
     "showcase.desc": "JSX 構文とチェーンメソッド構文の両方で同一のダッシュボードツリーを構築し、実機 wgpu-native（Vulkan / WGSL SDF シェーダ）で描画した実際のキャプチャです。クリックで拡大表示できます。",
     "showcase.more": "作例を見る →",
     "tab.chain": "チェーンメソッド",
     "tab.build": "ビルド手順",
-    "features.title": "ErisScript の特長",
-    "features.desc": "書きやすさと低レイヤ性能を両立するための設計。",
+    "features.title": "設計と特長",
+    "features.desc": "書きやすさと低レイヤ性能を両立するためのアーキテクチャ。",
     "feat.1.t": "ネイティブ AOT コンパイル",
     "feat.1.d": "LLVM 18 で直接機械語を生成。VM・JIT・JS エンジン不要で、<code>hello</code> は <code>strip</code> 後 <code>98.1 KB</code>（非 strip <code>111.2 KB</code>）。",
     "feat.2.t": "厳格な静的型付け",
@@ -155,14 +192,14 @@ const I18N = {
     "feat.3.t": "仮想 DOM なし JSX",
     "feat.3.d": "JSX をパーサー段階で <code>.prop()</code> / <code>.child()</code> のチェーンメソッドへ直接展開。<code>wgpu-native</code> や DOM に最適。",
     "feat.4.t": "Wasm 出力 & 直接 import",
-    "feat.4.d": "<code>--target wasm32</code> でブラウザ・Zed 拡張を出力可能。さらに Rust 風に <code>.wasm</code> を直接インポートできます。",
+    "feat.4.d": "<code>--target wasm32</code> でブラウザ・エディタ拡張を出力可能。さらに燃料制限付きで外部 <code>.wasm</code> を直接インポートできます。",
     "feat.5.t": "C 相互運用 & 自動メモリ管理",
     "feat.5.d": "<code>import { ... } from \"c:header.h\"</code> で C ヘッダを直接読込。参照カウント＋適応的循環参照回収でリークを解消。",
     "feat.6.t": "完全セルフホスト & 公式レジストリ",
-    "feat.6.d": "ErisScript 自身＋最小 C11 ランタイムで構成（脱 Rust 完了）。<code>eris search</code> / <code>install -r</code> / <code>update</code> を標準装備。",
-    "homeBench.title": "Linux x64 マイクロベンチマーク再監査（v1.3.0 / v1.3.1）",
-    "homeBench.desc": "5 つの小さなマイクロベンチマーク＋起動時間・サイズの 9 ラウンド交互計測（中央値 ± 標準偏差）。あらゆる処理で Rust/C を上回るという主張ではありません。",
-    "homeBench.more": "詳細データ・objdump 解説 →",
+    "feat.6.d": "ErisScript 自身＋最小 C11 ランタイムで構成（脱 Rust 完了）。<code>eris test</code> / <code>search</code> / <code>install -r</code> / <code>update</code> を標準装備。",
+    "homeBench.title": "Linux x64 マイクロベンチマーク（v1.3.3）",
+    "homeBench.desc": "5 つの小さなマイクロベンチマーク＋起動時間・サイズのラウンドロビン交互計測（rustc -O / gcc -O3 比較、中央値 ± 標準偏差）。あらゆる処理で Rust/C を上回るという主張ではありません。",
+    "homeBench.more": "詳細データ・技術検証メモ →",
     "docs.title": "ドキュメント",
     "docs.subtitle": "インストールから CLI、言語仕様、eris.toml、標準ライブラリ、C / wgpu-native / Wasm 連携まで。",
     "doc.nav.quickstart": "クイックスタート",
@@ -177,7 +214,7 @@ const I18N = {
     "reg.searchPlaceholder": "パッケージ名・説明・キーワードで検索…",
     "reg.publishBtn": "パッケージを公開",
     "reg.emptyTitle": "該当するパッケージがまだありません",
-    "reg.emptyDesc": "<a href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a> へ Pull Request を送ることで最初のパッケージを公開できます。",
+    "reg.emptyDesc": "<a class=\"inline-link\" href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a> へ Pull Request を送ることでパッケージを公開できます。",
     "reg.guideBtn": "公開ガイド（CONTRIBUTING.md）",
     "ex.title": "作例・wgpu-native ショーケース",
     "ex.subtitle": "実際の wgpu-native 描画キャプチャ、JSX / チェーンメソッド両対応コード、HTTP サーバー、非同期同期プリミティブ、Wasm 連携の例。",
@@ -185,9 +222,9 @@ const I18N = {
     "ex.http.desc": "<code>HttpRouter</code> のチェーンメソッド API で GET/POST ルートを簡潔に定義できます。",
     "ex.sync.desc": "独自構文なしで安全な共有状態とマルチコア並列処理を書けます。",
     "ex.wasm.desc": "ネイティブ実行ファイルから外部 <code>.wasm</code> を直接呼び出し、燃料（fuel）制限やメモリ上限も制御可能です。",
-    "bench.title": "マイクロベンチマーク再監査（v1.3.0 / v1.3.1）",
-    "bench.subtitle": "Linux x64（Ubuntu 24.04 VM）上で 5 つの小さなマイクロベンチマーク＋起動時間・サイズを 9 ラウンド交互計測した中央値 ± 標準偏差（min–max）です。あらゆる処理で Rust / C を上回るという主張ではありません。",
-    "bench.tableTitle": "詳細データ（9 ラウンド交互計測）",
+    "bench.title": "マイクロベンチマーク（v1.3.3）",
+    "bench.subtitle": "Linux x64（Ubuntu 24.04 VM）上で 5 つの小さなマイクロベンチマーク＋起動時間・サイズを交互計測した中央値 ± 標準偏差（min–max）。<code>structs</code> は 9 回、その他は 5 回（<code>rustc -O</code> / <code>gcc -O3</code> 比較）。あらゆる処理で Rust / C を上回るという主張ではありません。",
+    "bench.tableTitle": "詳細データ（Linux x64 · v1.3.3）",
     "th.bench": "ベンチマーク",
     "th.vsRust": "Rust 比",
     "th.vsC": "C 比",
@@ -195,11 +232,6 @@ const I18N = {
     "th.size": "非 strip / strip",
     "bench.note": "完全な計測ログ・objdump -d 抜粋・過去バージョンの記録は",
     "bench.noteEnd": "を参照してください。",
-    "faster": "高速",
-    "qs.c1": "# ビルド &amp; 実行（ネイティブ / Wasm32）",
-    "qs.c2": "# パッケージ検索・導入・一括解決",
-    "qs.c3": "# ブラウザ向け Wasm32 出力",
-    "qs.c4": "# コンパイラ本体のアップデート",
   },
   en: {
     "nav.home": "Home",
@@ -207,22 +239,28 @@ const I18N = {
     "nav.registry": "Registry",
     "nav.examples": "Examples",
     "nav.benchmarks": "Benchmarks",
-    "hero.eyebrow": "ErisScript Official Site",
     "hero.title": "JavaScript syntax, native speed.",
-    "hero.lead": "A statically typed, LLVM 18 AOT-compiled, fully self-hosted language. Compiles straight to native machine code and WebAssembly with zero VM, zero JIT, zero Rust, and zero-VDOM JSX for wgpu-native UIs.",
+    "hero.lead": "A statically typed, LLVM 18 AOT-compiled, fully self-hosted language. Compiles straight to native machine code and WebAssembly with zero VM, zero JIT, zero Rust, and zero-VDOM JSX for wgpu-native UIs and 2D games.",
     "hero.ctaDocs": "Read Docs",
     "hero.ctaRegistry": "Browse Registry",
-    "hero.ctaDownload": "Download",
-    "metric.aot": "Native AOT &amp; Wasm32",
-    "metric.size": "hello stripped (111.2 KB unstripped)",
-    "metric.tests": "Language tests &amp; fixed-point self-host",
-    "metric.zero": "Rust deps, VM, or Virtual DOM",
+    "hero.ctaDownload": "Download v1.3.3",
+    "spec.aot": "Native AOT &amp; Wasm32",
+    "spec.size": "hello stripped (111.2 KB unstripped)",
+    "spec.tests": "Language tests &amp; fixed-point stage2=stage3",
+    "spec.structs": "structs vs Rust (v1.3.3 TBAA)",
+    "eco.title": "Ecosystem",
+    "eco.desc": "Official repositories maintained under the ErisScript Organization.",
+    "eco.compiler": "Self-hosted compiler, C11 runtime, and 21 standard modules",
+    "eco.wgpu": "wgpu-native 2D GPU renderer with precompiled bridge",
+    "eco.eriten": "Ebiten v2-compatible 2D game engine (text, vector, audio)",
+    "eco.editors": "VS Code / Open VSX / Zed / Neovim extensions (Wasm core)",
+    "eco.registry": "SHA-256 verified official package index",
     "showcase.title": "std:ui + wgpu-native GUI Demo",
     "showcase.desc": "Both JSX and fluent chained methods construct the exact same dashboard tree, rendered on a real wgpu-native Vulkan device with a WGSL SDF shader. Click the image to enlarge.",
     "showcase.more": "View Examples →",
     "tab.chain": "Chained Methods",
     "tab.build": "Build & Run",
-    "features.title": "Why ErisScript",
+    "features.title": "Architecture & Features",
     "features.desc": "Designed for JavaScript familiarity with systems-level performance.",
     "feat.1.t": "Native AOT Compilation",
     "feat.1.d": "Generates machine code directly via LLVM 18. No VM or JIT — <code>hello</code> is <code>98.1 KB</code> stripped (<code>111.2 KB</code> unstripped).",
@@ -231,14 +269,14 @@ const I18N = {
     "feat.3.t": "Zero-VDOM JSX",
     "feat.3.d": "JSX lowers directly in the parser to <code>.prop()</code> / <code>.child()</code> fluent method chains — ideal for <code>wgpu-native</code> and DOM.",
     "feat.4.t": "Wasm32 Output & Import",
-    "feat.4.d": "Compile to browser or Zed extensions via <code>--target wasm32</code>, and import <code>.wasm</code> modules directly from native apps.",
+    "feat.4.d": "Compile to browser or editor extensions via <code>--target wasm32</code>, and import external <code>.wasm</code> modules with fuel metering.",
     "feat.5.t": "C Interop & Automatic Memory",
     "feat.5.d": "Directly <code>import</code> C headers (<code>c:header.h</code>). RC plus adaptive cycle collection eliminates Linux memory leaks.",
     "feat.6.t": "Self-hosted & Official Registry",
-    "feat.6.d": "Built in ErisScript + minimal C11 runtime (zero Rust). Ships with <code>eris search</code>, <code>install -r</code>, and <code>update</code>.",
-    "homeBench.title": "Linux x64 Microbenchmark Audit (v1.3.0 / v1.3.1)",
-    "homeBench.desc": "9 interleaved round-robin runs (median ± sd) across 5 small microbenchmarks plus startup/size — NOT a claim of universal superiority over Rust/C.",
-    "homeBench.more": "Full stats & objdump notes →",
+    "feat.6.d": "Built in ErisScript + minimal C11 runtime (zero Rust). Ships with <code>eris test</code>, <code>search</code>, <code>install -r</code>, and <code>update</code>.",
+    "homeBench.title": "Linux x64 Microbenchmarks (v1.3.3)",
+    "homeBench.desc": "Interleaved round-robin runs (median ± sd vs rustc -O & gcc -O3) across 5 small microbenchmarks plus startup/size — NOT a claim of universal superiority over Rust/C.",
+    "homeBench.more": "Full stats & technical notes →",
     "docs.title": "Documentation",
     "docs.subtitle": "Installation, CLI reference, language specification, eris.toml, standard library, C / wgpu-native / Wasm interop, and publishing packages.",
     "doc.nav.quickstart": "Quickstart",
@@ -253,7 +291,7 @@ const I18N = {
     "reg.searchPlaceholder": "Search packages by name, description, or keyword…",
     "reg.publishBtn": "Publish a Package",
     "reg.emptyTitle": "No matching packages yet",
-    "reg.emptyDesc": "Submit the first package via Pull Request to <a href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a>.",
+    "reg.emptyDesc": "Submit packages via Pull Request to <a class=\"inline-link\" href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a>.",
     "reg.guideBtn": "Publishing Guide (CONTRIBUTING.md)",
     "ex.title": "Examples & wgpu-native Showcase",
     "ex.subtitle": "Real wgpu-native GPU capture, identical JSX and chained-method trees, HTTP router, async synchronization, and Wasm embedding.",
@@ -261,9 +299,9 @@ const I18N = {
     "ex.http.desc": "Define GET/POST routes concisely with the fluent <code>HttpRouter</code> API.",
     "ex.sync.desc": "Write safe shared state and multicore concurrency with zero custom syntax.",
     "ex.wasm.desc": "Invoke external <code>.wasm</code> modules from native code with fuel metering and memory limits.",
-    "bench.title": "Fair Microbenchmark Audit (v1.3.0 / v1.3.1)",
-    "bench.subtitle": "Median ± stdev (min–max) across 9 interleaved rounds on Linux x64 (Ubuntu 24.04 VM) for 5 small microbenchmarks plus startup/size. Not a claim of universal superiority over Rust or C.",
-    "bench.tableTitle": "Detailed Results (9 Interleaved Rounds)",
+    "bench.title": "Microbenchmarks (v1.3.3)",
+    "bench.subtitle": "Median ± stdev (min–max) across interleaved round-robin runs on Linux x64 (Ubuntu 24.04 VM): 9 runs for <code>structs</code>, 5 for others (<code>rustc -O</code> / <code>gcc -O3</code> baselines). Not a claim of universal superiority over Rust or C.",
+    "bench.tableTitle": "Detailed Results (Linux x64 · v1.3.3)",
     "th.bench": "Benchmark",
     "th.vsRust": "vs Rust",
     "th.vsC": "vs C",
@@ -271,11 +309,6 @@ const I18N = {
     "th.size": "Unstripped / Stripped",
     "bench.note": "For complete logs, objdump -d excerpts, and historical numbers, see",
     "bench.noteEnd": ".",
-    "faster": "faster",
-    "qs.c1": "# Build &amp; run (native / Wasm32)",
-    "qs.c2": "# Search &amp; install packages",
-    "qs.c3": "# Compile to Wasm32 for browsers",
-    "qs.c4": "# Self-update the compiler",
   },
 };
 
@@ -310,12 +343,14 @@ function buildDocsSections(lang) {
   return {
     quickstart: isJa ? `
       <h2>クイックスタート</h2>
-      <p><a href="https://github.com/ErisScript/erisscript/releases" target="_blank" rel="noreferrer">GitHub Releases</a> から各 OS 向け All-in-One パッケージを取得できます（既存環境は <code>eris update @latest</code> で更新）。</p>
+      <p><a class="inline-link" href="https://github.com/ErisScript/erisscript/releases/tag/v1.3.3" target="_blank" rel="noreferrer">GitHub Releases (v1.3.3)</a> から各 OS 向け All-in-One パッケージを取得できます（既存環境は <code>eris update @latest</code> で更新）。</p>
       <ul>
         <li><strong>Windows (x64)</strong>: <code>erisscript-windows-x64-setup.exe</code> を実行（管理者権限不要・ユーザー PATH 自動設定）</li>
         <li><strong>Linux (x64) / macOS (arm64, x64)</strong>: アーカイブを展開して <code>./install.sh</code> を実行</li>
         <li><strong>Android (Termux)</strong>: <code>arm64</code> / <code>x64</code> / <code>x86</code> 向けランタイム＋<code>std</code> バンドル</li>
       </ul>
+      <h3>エディタ拡張（公式）</h3>
+      <p><a class="inline-link" href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">ErisScript/eris-editors</a> にて <strong>VS Code</strong>・<strong>Open VSX</strong>（Cursor / Windsurf / VSCodium）・<strong>Zed</strong>・<strong>Neovim</strong> 向け拡張機能を提供しています（ErisScript コンパイル済み Wasm コアと <code>eris lsp</code> を使用）。</p>
       <h3>最初のプログラム</h3>
       <pre><code>// hello.ers
 function greet(name: string): string {
@@ -329,12 +364,14 @@ eris build hello.ers --release -o hello
 eris run hello.ers --release</code></pre>
     ` : `
       <h2>Quickstart</h2>
-      <p>Download All-in-One packages from <a href="https://github.com/ErisScript/erisscript/releases" target="_blank" rel="noreferrer">GitHub Releases</a>. Upgrade existing installs anytime with <code>eris update @latest</code>.</p>
+      <p>Download All-in-One packages from <a class="inline-link" href="https://github.com/ErisScript/erisscript/releases/tag/v1.3.3" target="_blank" rel="noreferrer">GitHub Releases (v1.3.3)</a>. Upgrade existing installs anytime with <code>eris update @latest</code>.</p>
       <ul>
         <li><strong>Windows (x64)</strong>: Run <code>erisscript-windows-x64-setup.exe</code> (no admin required, updates user PATH)</li>
         <li><strong>Linux (x64) / macOS (arm64, x64)</strong>: Extract the archive and run <code>./install.sh</code></li>
         <li><strong>Android (Termux)</strong>: Runtime + <code>std</code> bundles for <code>arm64</code> / <code>x64</code> / <code>x86</code></li>
       </ul>
+      <h3>Official Editor Extensions</h3>
+      <p><a class="inline-link" href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">ErisScript/eris-editors</a> provides official extensions for <strong>VS Code</strong>, <strong>Open VSX</strong> (Cursor / Windsurf / VSCodium), <strong>Zed</strong>, and <strong>Neovim</strong>, powered by the ErisScript Wasm core and <code>eris lsp</code>.</p>
       <h3>Hello World</h3>
       <pre><code>// hello.ers
 function greet(name: string): string {
@@ -356,11 +393,12 @@ eris run hello.ers --release</code></pre>
             <tr><td><code>eris check [&lt;file.ers&gt;]</code></td><td>${isJa ? "モジュール解決と静的型チェックのみ実行" : "Type-check and resolve modules only"}</td></tr>
             <tr><td><code>eris build [&lt;file.ers&gt;] [-o &lt;out&gt;]</code></td><td>${isJa ? "ネイティブバイナリ / Wasm32 へコンパイル（省略時は eris.toml を参照）" : "Compile to native binary or Wasm32 (uses eris.toml if omitted)"}</td></tr>
             <tr><td><code>eris run [&lt;file.ers&gt;] [args...]</code></td><td>${isJa ? "一時ビルドしてそのまま実行・終了後削除" : "Compile to temp binary, run with args, and clean up"}</td></tr>
+            <tr><td><code>eris test [&lt;file-or-dir&gt;] [--filter &lt;substr&gt;]</code></td><td>${isJa ? "テストファイルを自動検出して並列・絞り込み実行（v1.3.3 追加）" : "Discover and run test files with optional substring filtering (new in v1.3.3)"}</td></tr>
             <tr><td><code>eris fmt [--write|-w] [--check]</code></td><td>${isJa ? "JSX・テンプレート対応コードフォーマッタ" : "Code formatter supporting JSX and templates"}</td></tr>
-            <tr><td><code>eris lsp</code></td><td>${isJa ? "LSP 3.17 言語サーバー（stdio）" : "LSP 3.17 language server over stdio"}</td></tr>
+            <tr><td><code>eris lsp</code></td><td>${isJa ? "LSP 3.17 言語サーバー（stdio・依存の include_dirs 解決対応）" : "LSP 3.17 language server over stdio (supports transitive include_dirs)"}</td></tr>
             <tr><td><code>eris search [query]</code></td><td>${isJa ? "公式レジストリ（ErisScript/eris-registry）を検索" : "Search ErisScript/eris-registry"}</td></tr>
             <tr><td><code>eris install [-r [eris.toml] | &lt;pkg&gt;[@ver]]</code></td><td>${isJa ? "eris.toml 依存一括取得 / 個別導入（SHA-256 検証付き）" : "Install dependencies from eris.toml or a registry package (SHA-256 verified)"}</td></tr>
-            <tr><td><code>eris update [@latest | vX.Y.Z | --check]</code></td><td>${isJa ? "GitHub Releases から ErisScript 本体を更新" : "Self-update ErisScript from GitHub Releases"}</td></tr>
+            <tr><td><code>eris update [@latest | vX.Y.Z | --check | --dir]</code></td><td>${isJa ? "実行中バイナリからインストール先を自動検出し ErisScript 本体を更新" : "Auto-detect install location from self-exe and update ErisScript"}</td></tr>
             <tr><td><code>eris cache &lt;status|prune|clear&gt;</code></td><td>${isJa ? "ビルドキャッシュ・共有ストアの確認・削除" : "Inspect, prune, or clear build cache &amp; store"}</td></tr>
           </tbody>
         </table>
@@ -371,6 +409,7 @@ eris run hello.ers --release</code></pre>
 --target wasm32          # output WebAssembly module
 --cpu native             # LLVM target CPU
 --link &lt;lib&gt; -L &lt;dir&gt; -I &lt;dir&gt;
+--filter &lt;substr&gt;        # filter tests in eris test
 --timings / --no-config  # phase timings / ignore eris.toml [build]
 --emit-ir / --dump-mir   # inspect LLVM IR / MIR</code></pre>
     `,
@@ -380,7 +419,8 @@ eris run hello.ers --release</code></pre>
         <li>${isJa ? "JavaScript 準拠の構文・ASI・<code>number</code>=<code>float64</code>、<code>int</code>=<code>int64</code>" : "JavaScript syntax &amp; ASI; <code>number</code>=<code>float64</code>, <code>int</code>=<code>int64</code>"}</li>
         <li>${isJa ? "<code>any</code> / <code>unknown</code> / <code>undefined</code> なし。Null 安全な <code>T?</code>・<code>?.</code>・<code>??</code>" : "No <code>any</code>, <code>unknown</code>, or <code>undefined</code>; null-safe <code>T?</code>, <code>?.</code>, <code>??</code>"}</li>
         <li>${isJa ? "<code>struct</code> は C 互換レイアウトの値型（コピー意味論・RC ゼロ）" : "<code>struct</code> provides C-compatible value types (copy semantics, zero RC overhead)"}</li>
-        <li>${isJa ? "v1.3.0 JS プロトタイプ拡張: <code>String.{trimStart, trimEnd, repeat, padStart, padEnd, lastIndexOf}</code>、<code>Array.{isEmpty, reverse, fill, concat}</code>" : "v1.3.0 prototype extensions: <code>String.{trimStart, trimEnd, repeat, padStart, padEnd, lastIndexOf}</code>, <code>Array.{isEmpty, reverse, fill, concat}</code>"}</li>
+        <li>${isJa ? "v1.3.3 追加: <code>export { a, b as c } from \"./mod\"</code> 再エクスポート、クラスフィールド型推論、クロージャフィールド代入・呼び出し" : "New in v1.3.3: <code>export { a, b as c } from \"./mod\"</code> re-exports, class field type inference, and closure field assignment/invocation"}</li>
+        <li>${isJa ? "JS プロトタイプ拡張: <code>String.{trimStart, trimEnd, repeat, padStart, padEnd, lastIndexOf}</code>、<code>Array.{isEmpty, reverse, fill, concat}</code>" : "Prototype extensions: <code>String.{trimStart, trimEnd, repeat, padStart, padEnd, lastIndexOf}</code>, <code>Array.{isEmpty, reverse, fill, concat}</code>"}</li>
       </ul>
       <h3>${isJa ? "仮想 DOM なし JSX" : "Zero-VDOM JSX"}</h3>
       <p>${isJa ? "JSX はパーサー段階でチェーンメソッドへ直接展開されます。仮想 DOM の差分計算やヒープ負荷がありません。" : "JSX lowers directly to fluent method chains at parse time — no virtual DOM diffing overhead."}</p>
@@ -396,7 +436,7 @@ Card().padding(16).bg("#162033").child(
     `,
     toml: `
       <h2>${isJa ? "eris.toml プロジェクト設定" : "eris.toml Configuration"}</h2>
-      <p>${isJa ? "v1.3.0 ではコンパイラのほぼ全オプションを <code>[build]</code> セクションで宣言でき、引数なしの <code>eris build</code> / <code>eris run</code> / <code>eris check</code> に対応しています。" : "Configure compiler options declaratively under <code>[build]</code> and run fileless <code>eris build</code> / <code>eris run</code> / <code>eris check</code>."}</p>
+      <p>${isJa ? "コンパイラのほぼ全オプションを <code>[build]</code> セクションで宣言でき、引数なしの <code>eris build</code> / <code>eris run</code> / <code>eris check</code> に対応しています。v1.3.3 から <code>c_sources</code> / <code>c_flags</code> の推移的ビルドにも対応しました。" : "Configure compiler options declaratively under <code>[build]</code> and run fileless <code>eris build</code> / <code>eris run</code> / <code>eris check</code>. v1.3.3 adds transitive <code>c_sources</code> and <code>c_flags</code> compilation."}</p>
       <pre><code>[package]
 name = "my-app"
 version = "0.1.0"
@@ -409,13 +449,15 @@ opt_level = 3
 cpu = "native"
 timings = true
 # target = "wasm32"
+# c_sources = ["native/bridge.c"]
+# c_flags = ["-O2", "-I./native"]
 # link = ["wgpu_native"]
 # link_dirs = ["/path/to/lib"]
 # include_dirs = ["/path/to/include"]
 
 [dependencies]
-my_lib = { path = "../my-lib" }
-# pkg = "1.0.0"            # from ErisScript/eris-registry
+eris-wgpu = "0.3.0"        # from ErisScript/eris-registry
+# my_lib = { path = "../my-lib" }
 # git_dep = { git = "https://github.com/..." }</code></pre>
     `,
     std: `
@@ -438,12 +480,12 @@ unsafe {
           ? "C 関数呼び出し・生ポインタ操作はすべて <code>unsafe {}</code> ブロック内でのみ許可されます。<code>c:webgpu/wgpu.h</code> のような大規模 C API もそのまま読み込めます。"
           : "All C function calls and raw pointer operations are strictly scoped to <code>unsafe {}</code> blocks. Large C headers like <code>c:webgpu/wgpu.h</code> work out of the box."}
       </div>
-      <h3>${isJa ? "WebAssembly 出力 & Zed 拡張" : "WebAssembly Target & Zed Extension"}</h3>
+      <h3>${isJa ? "WebAssembly 出力 & エディタ拡張" : "WebAssembly Target & Editor Extensions"}</h3>
       <pre><code>eris build app.ers --target wasm32 --release -o app.wasm</code></pre>
     `,
     publish: `
       <h2>${isJa ? "公式レジストリへのパッケージ公開" : "Publishing to Eris Registry"}</h2>
-      <p>${isJa ? "パッケージ本体は各作者の GitHub リポジトリ（Release tarball）で管理し、インデックスのみ <a href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a> へ PR 送信します。" : "Host your package source in your own GitHub Releases and submit metadata via Pull Request to <a href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a>."}</p>
+      <p>${isJa ? "パッケージ本体は各作者の GitHub リポジトリ（Release tarball）で管理し、インデックスのみ <a class=\"inline-link\" href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a> へ PR 送信します。" : "Host your package source in your own GitHub Releases and submit metadata via Pull Request to <a class=\"inline-link\" href=\"https://github.com/ErisScript/eris-registry\" target=\"_blank\" rel=\"noreferrer\">ErisScript/eris-registry</a>."}</p>
       <pre><code>// packages/&lt;first-char&gt;/&lt;name&gt;.json
 {
   "name": "my_pkg",
@@ -458,7 +500,7 @@ unsafe {
       "tag": "v1.0.0",
       "tarball": "https://github.com/your-name/my_pkg/archive/refs/tags/v1.0.0.tar.gz",
       "sha256": "&lt;64-char lowercase hex&gt;",
-      "eris": "&gt;=1.3.0"
+      "eris": "&gt;=1.3.3"
     }
   }
 }</code></pre>
@@ -471,6 +513,10 @@ unsafe {
 let currentLang = localStorage.getItem("eris_lang") || "ja";
 let currentDoc = "quickstart";
 let registryItems = [];
+
+// ==================== Theme SVG Icons ====================
+const ICON_SUN = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>`;
+const ICON_MOON = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`;
 
 // ==================== Helpers ====================
 function esc(s) {
@@ -485,6 +531,11 @@ function t(key) {
 
 // ==================== Code Fill ====================
 function initCodeBlocks() {
+  document.getElementById("hero-code-hello").textContent = CODE.heroHello;
+  document.getElementById("hero-code-cli").textContent = CODE.heroCli;
+  document.getElementById("hero-code-wasm").textContent = CODE.heroWasm;
+  document.getElementById("hero-copy-btn").dataset.copy = CODE.heroHello;
+
   document.getElementById("home-code-jsx").textContent = CODE.jsxShort;
   document.getElementById("home-code-chain").textContent = CODE.chainShort;
   document.getElementById("ex-code-jsx").textContent = CODE.jsxShort;
@@ -496,6 +547,13 @@ function initCodeBlocks() {
 }
 
 // ==================== Benchmarks Rendering ====================
+function badgeClassForTone(tone) {
+  if (tone === "success") return "badge-success";
+  if (tone === "warning") return "badge-warning";
+  if (tone === "info") return "badge-info";
+  return "badge-muted";
+}
+
 function renderBenchBars(containerId) {
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -503,12 +561,11 @@ function renderBenchBars(containerId) {
     const maxVal = Math.max(b.eris, b.rust, b.c);
     const pct = (v) => Math.max(2, (v / maxVal) * 100).toFixed(1);
     const badgeText = currentLang === "ja" ? b.noteJa : b.noteEn;
-    const toneClass = b.tone && b.tone !== "ok" ? ` ${b.tone}` : "";
     return `
       <div class="bench-row">
         <div class="bench-row-head">
           <span class="bench-name">${esc(b.name)}</span>
-          <span class="bench-speedup${toneClass}">${esc(badgeText)}</span>
+          <span class="badge ${badgeClassForTone(b.tone)}">${esc(badgeText)}</span>
         </div>
         <div class="bar-group">
           <div class="bar-line">
@@ -522,7 +579,7 @@ function renderBenchBars(containerId) {
             <span class="bar-time">${b.rust.toFixed(4)}s</span>
           </div>
           <div class="bar-line">
-            <span class="bar-lang">C clang -O2</span>
+            <span class="bar-lang">C gcc -O3</span>
             <div class="bar-track"><div class="bar-fill c" style="width:${pct(b.c)}%"></div></div>
             <span class="bar-time">${b.c.toFixed(4)}s</span>
           </div>
@@ -535,11 +592,11 @@ function renderBenchBars(containerId) {
 function renderBenchTable() {
   const tbody = document.getElementById("bench-tbody");
   if (!tbody) return;
-  const colorFor = (tone) => {
-    if (tone === "warn") return "#fbbf24";
-    if (tone === "info") return "#60a5fa";
-    if (tone === "tie") return "var(--muted)";
-    return "var(--ok)";
+  const ratioCls = (tone) => {
+    if (tone === "success") return "ratio-ok";
+    if (tone === "info") return "ratio-info";
+    if (tone === "warning") return "ratio-warn";
+    return "ratio-tie";
   };
   tbody.innerHTML = BENCH_DATA.map((b) => `
     <tr>
@@ -547,7 +604,7 @@ function renderBenchTable() {
       <td class="num"><strong>${b.eris.toFixed(4)}s</strong> ± ${b.sd.toFixed(4)} (${b.min.toFixed(4)}–${b.max.toFixed(4)})</td>
       <td class="num">${b.rust.toFixed(4)}s</td>
       <td class="num">${b.c.toFixed(4)}s</td>
-      <td class="num" style="color: ${colorFor(b.tone)}; font-weight: 700;">${esc(b.vsRust)}</td>
+      <td class="num ${ratioCls(b.tone)}">${esc(b.vsRust)}</td>
       <td class="num">${esc(b.vsC)}</td>
       <td class="num">${esc(b.ct)}</td>
       <td class="num">${esc(b.size)}</td>
@@ -559,19 +616,19 @@ function renderAuditNotes() {
   const el = document.getElementById("bench-audit-notes");
   if (!el) return;
   const cards = currentLang === "ja" ? [
-    ["fib — 漸化式変換（呼び出し 20× 高速ではない）", "CLI 実行時引数（<code>args[0]</code>）で検証し定数畳み込みではないことを確認済み。<code>selfhost/codegen.ers:3140</code> の 1 段自己再帰インライン化＋LLVM CSE で <code>fib(n-2) + 2*fib(n-3) + fib(n-4)</code> へ変換され、呼び出し回数自体が <code>O(1.618^n) → O(1.466^n)</code> へ減少しています。"],
-    ["sieve — Rust と誤差範囲で同等", "10 ラウンド合計で ErisScript <code>0.5088 ± 0.0242s</code> vs Rust <code>0.5133 ± 0.0229s</code>。分布が重なっているため Rust とは実質同等です（C 比 <code>1.22×</code>）。"],
-    ["intloop — urem 高速経路 vs srem", "<code>objdump -d</code> で確認済み。<code>--release</code> では非負時に符号なし <code>urem</code>（<code>mul</code> 4 命令）へ分岐します（負値は <code>srem</code>）。Rust は符号補正付き <code>srem</code>（7 命令）。"],
-    ["strings — 遅延分割ビュー", "<code>split(&quot;e&quot;)</code> が <code>FLAG_LAZY_SPLIT</code> による遅延ビューを使うため、全要素を <code>Vec&lt;&amp;str&gt;</code> に即時格納する Rust とは戦略が異なります（最終出力は一致）。"],
-    ["structs — 条件を揃えると現在は低速", "前回のスカラー変数 10 個を Rust/C と同じ <code>Vec3[10]</code> 配列＋内側ループへ統一。現状 <code>0.8038s</code> vs Rust <code>0.3148s</code>（2.55× 低速）で、v1.3.2 以降の改善課題です。"],
-    ["hello — 起動遅延と正確なサイズ", "数 ms の起動コストのみのため計算比較から分離。v1.3.0 / v1.3.1 実測は <code>strip</code> 後 <code>100,496 B (98.1 KB)</code>、非 strip <code>113,912 B (111.2 KB)</code> です（<code>90.2 KB</code> は v1.2.0 の記録）。"],
+    ["structs — TBAA 最適化で 4.36× 高速化（v1.3.3）", "<code>selfhost/codegen.ers</code> の <code>OP.PlaceLoad</code> / <code>OP.PlaceStore</code> で配列要素バッファへ <code>!tbaa !3</code>（<code>eris_arr_elem</code>）メタデータを付与。LLVM が配列ヘッダ <code>data</code> ポインタ（<code>0x50(%rbx)</code>）を 50M 回ループ外へ巻き上げ可能になり、<code>0.8038s → 0.1845s</code>（Rust 比 <strong>1.73× 高速</strong>・<code>gcc -O3</code> と同等）へ大幅改善しました。"],
+    ["fib(40) — 漸化式変換（呼び出し 29× 高速ではない）", "CLI 実行時引数（<code>args[0]</code>）で検証し定数畳み込みではないことを確認済み。1 段自己再帰インライン化＋LLVM CSE により <code>fib(n-2) + 2*fib(n-3) + fib(n-4)</code> へ変換され、呼び出し回数自体が <code>O(1.618^n) → O(1.466^n)</code> へ削減されています。"],
+    ["intloop — urem 高速経路 vs srem", "<code>--release</code> では <code>(lhs | rhs) &gt;= 0</code> 時に符号なし <code>urem</code>（<code>mul</code> 4 命令）へ分岐します（負値は <code>srem</code>）。Rust <code>0.6199s</code> / C <code>0.6425s</code> に対して <code>0.5564s</code>（<strong>1.11×</strong> / <strong>1.15×</strong>）。"],
+    ["sieve — Rust / C と誤差範囲で同等", "ErisScript <code>0.5292 ± 0.0471s</code> vs Rust <code>0.5479 ± 0.0303s</code> vs C <code>0.5491 ± 0.0401s</code>（比率 <code>1.04×</code>）。分布が重なっており誤差範囲内です。"],
+    ["strings — 遅延分割ビューの設計差", "<code>split(&quot;e&quot;)</code> が <code>FLAG_LAZY_SPLIT</code> による遅延ビューを使うため、全要素を即時確保する Rust <code>0.8915s</code> / C <code>0.6257s</code> とは戦略が異なります（最終出力は完全一致）。"],
+    ["hello — 起動遅延と正確なサイズ", "2〜3 ms の起動コストのみのため計算比較から分離。v1.3.3 実測は <code>strip</code> 後 <code>100,496 B (98.1 KB)</code>、非 strip <code>113,912 B (111.2 KB)</code> です。"],
   ] : [
-    ["fib — Recurrence transform (NOT 20× raw calls)", "Verified via runtime CLI arg (<code>args[0]</code>) and <code>objdump -d</code> — NOT constant-folded. 1-level pure self-recursion inlining (<code>selfhost/codegen.ers:3140</code>) + LLVM CSE rewrites it to <code>fib(n-2) + 2*fib(n-3) + fib(n-4)</code>, cutting call count from <code>O(1.618^n)</code> to <code>O(1.466^n)</code>."],
-    ["sieve — Statistically tied with Rust", "10 rounds: ErisScript <code>0.5088 ± 0.0242s</code> vs Rust <code>0.5133 ± 0.0229s</code>. Distributions fully overlap (within noise); <code>1.22×</code> faster than C."],
-    ["intloop — urem fast path vs srem", "Disassembly confirms <code>--release</code> branches to unsigned <code>urem</code> (4-op <code>mul</code> chain) when operands are non-negative (falling back to <code>srem</code> for negatives). Rust emits signed 7-op <code>srem</code>."],
-    ["strings — Lazy split view strategy", "ErisScript's <code>split(&quot;e&quot;)</code> uses a lazy view (<code>FLAG_LAZY_SPLIT</code>), whereas Rust eagerly allocates a <code>Vec&lt;&amp;str&gt;</code>. Final outputs match identically."],
-    ["structs — Honest gap (2.55× slower)", "Aligned from 10 scalar vars to an identical <code>Vec3[10]</code> array + inner loop. Currently <code>0.8038s</code> vs Rust <code>0.3148s</code> (C <code>0.1891s</code>) — tracked as an optimization target."],
-    ["hello — Startup latency &amp; exact size", "Separated from compute benchmarks. Current v1.3.0 / v1.3.1 size is <code>100,496 B (98.1 KB)</code> stripped / <code>113,912 B (111.2 KB)</code> unstripped (<code>90.2 KB</code> was v1.2.0)."],
+    ["structs — 4.36× speedup via TBAA (v1.3.3)", "Attached <code>!tbaa !3</code> (<code>eris_arr_elem</code>) metadata to <code>OP.PlaceLoad</code>/<code>OP.PlaceStore</code> array element accesses in <code>selfhost/codegen.ers</code>. LLVM now hoists the <code>data</code> pointer (<code>0x50(%rbx)</code>) out of the 50M loop and promotes/vectorizes all 30 doubles: <code>0.8038s → 0.1845s</code> (<strong>1.73× faster than Rust</strong>, matching <code>gcc -O3</code>)."],
+    ["fib(40) — Recurrence transform (NOT 29× raw calls)", "Verified via runtime CLI arg (<code>args[0]</code>) and <code>objdump -d</code>. 1-level pure self-recursion inlining + LLVM CSE rewrites the recurrence to <code>fib(n-2) + 2*fib(n-3) + fib(n-4)</code>, cutting call count from <code>O(1.618^n)</code> to <code>O(1.466^n)</code>."],
+    ["intloop — urem fast path vs srem", "<code>--release</code> branches to unsigned <code>urem</code> (4-op <code>mul</code> chain) when operands are non-negative, achieving <code>0.5564s</code> vs Rust <code>0.6199s</code> (<strong>1.11×</strong>) and C <code>0.6425s</code> (<strong>1.15×</strong>)."],
+    ["sieve — Statistically tied with Rust &amp; C", "ErisScript <code>0.5292 ± 0.0471s</code> vs Rust <code>0.5479 ± 0.0303s</code> vs C <code>0.5491 ± 0.0401s</code> (<code>1.04×</code>, within noise)."],
+    ["strings — Lazy split view strategy", "ErisScript's <code>split(&quot;e&quot;)</code> uses a lazy view (<code>FLAG_LAZY_SPLIT</code>), unlike eager allocation in Rust (<code>0.8915s</code>) and C (<code>0.6257s</code>). Final outputs match identically."],
+    ["hello — Startup latency &amp; exact size", "Separated from compute benchmarks. Current v1.3.3 size is <code>100,496 B (98.1 KB)</code> stripped / <code>113,912 B (111.2 KB)</code> unstripped."],
   ];
   el.innerHTML = cards.map(([h, p]) => `<article class="audit-card"><h3>${h}</h3><p>${p}</p></article>`).join("");
 }
@@ -623,7 +680,7 @@ function openPkgModal(pkg) {
   document.getElementById("m-meta").innerHTML =
     `License: <strong>${esc(pkg.license || "-")}</strong> · ` +
     `Authors: ${esc((pkg.authors || []).join(", ") || "-")} · ` +
-    `<a href="${esc(pkg.repository || ORG_URL)}" target="_blank" rel="noreferrer">GitHub Repository</a>`;
+    `<a class="inline-link" href="${esc(pkg.repository || ORG_URL)}" target="_blank" rel="noreferrer">GitHub Repository</a>`;
   document.getElementById("m-keywords").innerHTML = (pkg.keywords || [])
     .map((k) => `<span class="tag">${esc(k)}</span>`).join("");
   const vers = Object.entries(pkg.versions || {}).sort((a, b) => b[0].localeCompare(a[0]));
@@ -633,7 +690,7 @@ function openPkgModal(pkg) {
   const mCopy = document.getElementById("m-copy");
   mCopy.textContent = "Copy";
   mCopy.onclick = async () => {
-    try { await navigator.clipboard.writeText(cmd); mCopy.textContent = "Copied!"; } catch {}
+    try { await navigator.clipboard.writeText(cmd); mCopy.textContent = "Copied"; } catch {}
   };
   modal.showModal();
 }
@@ -663,7 +720,7 @@ function renderRegistry(q = "") {
     card.innerHTML = `
       <div class="pkg-card-top">
         <span class="pkg-title">${esc(pkg.name)}</span>
-        <span class="version-badge">v${esc(pkg.latest)}</span>
+        <span class="badge badge-secondary">v${esc(pkg.latest)}</span>
       </div>
       <p class="pkg-desc">${esc(pkg.description)}</p>
       <div class="tag-row">${(pkg.keywords || []).slice(0, 4).map((k) => `<span class="tag">${esc(k)}</span>`).join("")}</div>
@@ -676,7 +733,6 @@ function renderRegistry(q = "") {
 
 async function loadRegistry() {
   const badge = document.getElementById("reg-source");
-  // Prefer local data/search.json first for instant paint, then refresh from live GitHub raw if available.
   try {
     const localRes = await fetch("data/search.json");
     if (localRes.ok) {
@@ -692,7 +748,7 @@ async function loadRegistry() {
     if (res.ok) {
       const data = await res.json();
       registryItems = data.items || [];
-      badge.textContent = `live · eris-registry`;
+      badge.textContent = "live · eris-registry";
       renderRegistry(document.getElementById("reg-search").value);
       return;
     }
@@ -703,7 +759,7 @@ async function loadRegistry() {
     if (res2.ok) {
       const data2 = await res2.json();
       registryItems = data2.packages || [];
-      badge.textContent = `live · index.json`;
+      badge.textContent = "live · index.json";
       renderRegistry(document.getElementById("reg-search").value);
       return;
     }
@@ -734,10 +790,12 @@ function applyLang(lang) {
 }
 
 function applyTheme(theme) {
-  const mode = theme === "light" ? "light" : "dark";
+  const mode = theme === "dark" ? "dark" : "light";
   document.documentElement.dataset.theme = mode;
   localStorage.setItem("eris_theme", mode);
-  document.getElementById("theme-toggle").textContent = mode === "dark" ? "☀" : "☾";
+  const toggleBtn = document.getElementById("theme-toggle");
+  toggleBtn.innerHTML = mode === "dark" ? ICON_SUN : ICON_MOON;
+  toggleBtn.setAttribute("aria-label", mode === "dark" ? "Switch to light mode" : "Switch to dark mode");
 }
 
 // ==================== SPA Routing ====================
@@ -764,7 +822,7 @@ function navigateFromHash() {
 // ==================== Wiring ====================
 initCodeBlocks();
 renderBenchTable();
-applyTheme(localStorage.getItem("eris_theme") || "dark");
+applyTheme(localStorage.getItem("eris_theme") || "light");
 applyLang(currentLang);
 navigateFromHash();
 loadRegistry();
@@ -800,6 +858,9 @@ document.querySelectorAll("[data-code-tab]").forEach((btn) => {
     });
     document.querySelectorAll(`[data-code-panel][data-code-group="${grp}"]`).forEach((p) => {
       p.hidden = p.dataset.codePanel !== tab;
+      if (!p.hidden && grp === "hero") {
+        document.getElementById("hero-copy-btn").dataset.copy = p.textContent;
+      }
     });
   });
 });
@@ -809,7 +870,7 @@ document.querySelectorAll(".copy-mini").forEach((btn) => {
     try {
       await navigator.clipboard.writeText(btn.dataset.copy || "");
       const old = btn.textContent;
-      btn.textContent = "Copied!";
+      btn.textContent = "Copied";
       setTimeout(() => { btn.textContent = old; }, 1200);
     } catch {}
   });
