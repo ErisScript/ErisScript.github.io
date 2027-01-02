@@ -1,511 +1,61 @@
 <!DOCTYPE html>
-<html lang="ja" data-theme="light">
+<html lang="ja">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ErisScript — JavaScript の書き味を捨てずに、ネイティブの性能と予測可能性を手に入れる。</title>
-  <meta name="description" content="ErisScript 公式サイト。静的型付け・LLVM 18 AOT コンパイル・完全セルフホスト言語。JavaScript(Node, Deno, Bun)より高速（Node資産使用不可）。WebAssembly・JSX・C相互運用・公式パッケージレジストリ。" />
-  <link rel="icon" type="image/svg+xml" href="assets/erisscript-icon.svg" />
-  <link rel="apple-touch-icon" href="assets/erisscript-icon.png" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <title>ErisScript — Moved to eris-script.pages.dev</title>
+  <meta http-equiv="refresh" content="0; url=https://eris-script.pages.dev/" />
+  <link rel="canonical" href="https://eris-script.pages.dev/" />
+  <script>
+    (function () {
+      var BASE = "https://eris-script.pages.dev";
+      var HASH_ROUTES = {
+        "#home": "/",
+        "#docs": "/docs/",
+        "#api": "/docs/api/",
+        "#examples": "/docs/examples",
+        "#benchmarks": "/docs/benchmarks",
+        "#registry": "/docs/registry"
+      };
+      var loc = window.location;
+      var path = loc.pathname || "/";
+      var search = loc.search || "";
+      var hash = loc.hash || "";
+      var hashKey = hash.split("?")[0].split("/")[0].toLowerCase();
+      var target;
+      if ((path === "/" || path === "/index.html") && Object.prototype.hasOwnProperty.call(HASH_ROUTES, hashKey)) {
+        target = BASE + HASH_ROUTES[hashKey] + search;
+      } else {
+        target = BASE + (path === "/index.html" ? "/" : path) + search + hash;
+      }
+      loc.replace(target);
+    })();
+  </script>
+  <style>
+    :root { color-scheme: light dark; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      padding: 24px;
+      text-align: center;
+      line-height: 1.6;
+    }
+    a { color: #6366f1; font-weight: 600; }
+  </style>
 </head>
 <body>
-  <!-- Sticky Header (shadcn/ui style) -->
-  <header class="appbar" id="appbar">
-    <div class="container appbar-inner">
-      <div class="appbar-left">
-        <a class="brand" href="#home" data-route="home" aria-label="ErisScript Home">
-          <img class="brand-icon" src="assets/erisscript-icon.svg" alt="ErisScript" width="24" height="24" />
-          <span class="brand-title">ErisScript</span>
-          <span class="badge brand-ver">v1.3.3</span>
-        </a>
-
-        <nav class="nav-links" aria-label="Primary Navigation">
-          <a class="nav-link" href="#home" data-route="home" data-i18n="nav.home">ホーム</a>
-          <a class="nav-link" href="#docs" data-route="docs" data-i18n="nav.docs">ドキュメント</a>
-          <a class="nav-link" href="#registry" data-route="registry" data-i18n="nav.registry">レジストリ</a>
-          <a class="nav-link" href="#examples" data-route="examples" data-i18n="nav.examples">作例</a>
-          <a class="nav-link" href="#benchmarks" data-route="benchmarks" data-i18n="nav.benchmarks">ベンチマーク</a>
-        </nav>
-      </div>
-
-      <div class="appbar-actions">
-        <button id="lang-toggle" class="btn btn-outline btn-sm" type="button" aria-label="Toggle language">EN</button>
-        <button id="theme-toggle" class="btn btn-ghost btn-icon" type="button" aria-label="Toggle color theme" title="Toggle theme"></button>
-        <a class="btn btn-ghost btn-icon" href="https://github.com/ErisScript" target="_blank" rel="noreferrer" aria-label="ErisScript on GitHub" title="GitHub">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.58.11.79-.25.79-.56 0-.27-.01-1-.02-1.96-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.19 1.76 1.19 1.02 1.75 2.68 1.25 3.34.95.1-.74.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.45-2.28 1.18-3.09-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.16 1.18a10.9 10.9 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.62 1.58.23 2.75.11 3.04.74.81 1.18 1.83 1.18 3.09 0 4.41-2.69 5.39-5.25 5.67.41.36.78 1.06.78 2.13 0 1.54-.01 2.78-.01 3.16 0 .31.21.68.8.56A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/>
-          </svg>
-        </a>
-        <button id="menu-toggle" class="btn btn-outline btn-icon menu-toggle" type="button" aria-label="Open menu">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="4" y1="7" x2="20" y2="7"></line>
-            <line x1="4" y1="12" x2="20" y2="12"></line>
-            <line x1="4" y1="17" x2="20" y2="17"></line>
-          </svg>
-        </button>
-      </div>
-    </div>
-  </header>
-
-  <nav class="mobile-nav" id="mobile-nav" aria-label="Mobile Navigation">
-    <a class="nav-link" href="#home" data-route="home" data-i18n="nav.home">ホーム</a>
-    <a class="nav-link" href="#docs" data-route="docs" data-i18n="nav.docs">ドキュメント</a>
-    <a class="nav-link" href="#registry" data-route="registry" data-i18n="nav.registry">レジストリ</a>
-    <a class="nav-link" href="#examples" data-route="examples" data-i18n="nav.examples">作例</a>
-    <a class="nav-link" href="#benchmarks" data-route="benchmarks" data-i18n="nav.benchmarks">ベンチマーク</a>
-    <a class="nav-link" href="https://github.com/ErisScript/erisscript" target="_blank" rel="noreferrer">GitHub ↗</a>
-  </nav>
-
   <main>
-    <!-- ==================== HOME ==================== -->
-    <div id="view-home" class="view active">
-      <section class="hero">
-        <div class="container">
-          <div class="hero-grid">
-            <div>
-              <div class="hero-meta">
-                <span class="brand-dot" aria-hidden="true"></span>
-                <span data-i18n="hero.meta">v1.3.3 · 静的型付け · LLVM 18 AOT · 完全セルフホスト · Apache-2.0</span>
-              </div>
-              <h1 data-i18n="hero.title">JavaScript の書き味を捨てずに、ネイティブの性能と予測可能性を手に入れる。</h1>
-              <p class="hero-lead" data-i18n="hero.lead">
-                JavaScript / TypeScript の構文と書き味はそのままに、VM・JIT なしでネイティブバイナリや WebAssembly へ AOT コンパイル。JavaScript（Node / Deno / Bun）より高速に動作します（Node 資産 / npm は使用不可）。
-              </p>
-              <div class="cta-row">
-                <a class="btn btn-primary" href="#docs" data-route="docs" data-i18n="hero.ctaDocs">ドキュメントを読む</a>
-                <a class="btn btn-outline" href="#registry" data-route="registry" data-i18n="hero.ctaRegistry">パッケージを探す</a>
-                <a class="btn btn-outline" href="https://github.com/ErisScript/erisscript/releases/tag/v1.3.3" target="_blank" rel="noreferrer" data-i18n="hero.ctaDownload">v1.3.3 ダウンロード</a>
-              </div>
-              <div class="cmd-bar">
-                <span class="cmd-bar-text"><span class="cmd-prompt">$</span><span>eris update @latest</span></span>
-                <button class="btn btn-ghost btn-sm copy-mini" type="button" data-copy="eris update @latest">Copy</button>
-              </div>
-            </div>
-
-            <div class="code-card">
-              <div class="code-card-head">
-                <div class="tabs-list" role="tablist">
-                  <button class="tab-trigger active" type="button" data-code-group="hero" data-code-tab="hello">hello.ers</button>
-                  <button class="tab-trigger" type="button" data-code-group="hero" data-code-tab="cli">CLI</button>
-                  <button class="tab-trigger" type="button" data-code-group="hero" data-code-tab="wasm">Wasm32</button>
-                </div>
-                <button class="btn btn-ghost btn-sm copy-mini" id="hero-copy-btn" type="button" data-copy="">Copy</button>
-              </div>
-              <pre class="code-block" data-code-group="hero" data-code-panel="hello" id="hero-code-hello"></pre>
-              <pre class="code-block" data-code-group="hero" data-code-panel="cli" id="hero-code-cli" hidden></pre>
-              <pre class="code-block" data-code-group="hero" data-code-panel="wasm" id="hero-code-wasm" hidden></pre>
-            </div>
-          </div>
-
-          <div class="spec-strip">
-            <div class="spec-cell">
-              <div class="spec-value">LLVM 18</div>
-              <div class="spec-label" data-i18n="spec.aot">ネイティブ AOT &amp; Wasm32</div>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-value">98.1 KB</div>
-              <div class="spec-label" data-i18n="spec.size">hello stripped（非 strip 111.2 KB）</div>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-value">92 / 92</div>
-              <div class="spec-label" data-i18n="spec.tests">言語テスト &amp; 固定点 stage2=stage3</div>
-            </div>
-            <div class="spec-cell">
-              <div class="spec-value">1.73×</div>
-              <div class="spec-label" data-i18n="spec.structs">structs vs Rust（v1.3.3 TBAA 最適化）</div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Ecosystem -->
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <h2 data-i18n="eco.title">エコシステム</h2>
-            <p data-i18n="eco.desc">ErisScript Organization で管理する公式リポジトリ群。</p>
-          </div>
-          <div class="ecosystem-grid">
-            <a class="eco-card" href="https://github.com/ErisScript/erisscript" target="_blank" rel="noreferrer">
-              <div class="eco-head">
-                <span class="eco-name">erisscript</span>
-                <span class="eco-ver">v1.3.3</span>
-              </div>
-              <p class="eco-desc" data-i18n="eco.compiler">セルフホストコンパイラ・C11 ランタイム・21 標準モジュール</p>
-            </a>
-            <a class="eco-card" href="https://github.com/ErisScript/eris-wgpu" target="_blank" rel="noreferrer">
-              <div class="eco-head">
-                <span class="eco-name">eris-wgpu</span>
-                <span class="eco-ver">v0.3.0</span>
-              </div>
-              <p class="eco-desc" data-i18n="eco.wgpu">wgpu-native 2D GPU 描画ライブラリ（事前コンパイル済みブリッジ同梱）</p>
-            </a>
-            <a class="eco-card" href="https://github.com/ErisScript/wgpui-kit" target="_blank" rel="noreferrer">
-              <div class="eco-head">
-                <span class="eco-name">wgpui-kit</span>
-                <span class="eco-ver">v0.1.0</span>
-              </div>
-              <p class="eco-desc" data-i18n="eco.wgpui">ハイブリッド即時/保持型 GPU UI ツールキット（30+ コンポーネント・JSX 対応）</p>
-            </a>
-            <a class="eco-card" href="https://github.com/ErisScript/eriten" target="_blank" rel="noreferrer">
-              <div class="eco-head">
-                <span class="eco-name">eriten</span>
-                <span class="eco-ver">v0.2.1</span>
-              </div>
-              <p class="eco-desc" data-i18n="eco.eriten">Ebiten v2 互換 2D ゲームエンジン（テキスト・ベクタ・オーディオ）</p>
-            </a>
-            <a class="eco-card" href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">
-              <div class="eco-head">
-                <span class="eco-name">eris-editors</span>
-                <span class="eco-ver">v1.3.3</span>
-              </div>
-              <p class="eco-desc" data-i18n="eco.editors">VS Code / Open VSX / Zed / Neovim 公式拡張（Wasm コア搭載）</p>
-            </a>
-            <a class="eco-card" href="#registry" data-route="registry">
-              <div class="eco-head">
-                <span class="eco-name">eris-registry</span>
-                <span class="eco-ver">index</span>
-              </div>
-              <p class="eco-desc" data-i18n="eco.registry">SHA-256 検証付き公式パッケージインデックス</p>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- wgpu-native Showcase -->
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <h2 data-i18n="showcase.title">std:ui + wgpu-native GUI デモ</h2>
-            <p data-i18n="showcase.desc">
-              JSX 構文とチェーンメソッド構文の両方で同一のダッシュボードツリーを構築し、実機 wgpu-native（Vulkan / WGSL SDF シェーダ）で描画した実際のキャプチャです。クリックで拡大表示できます。
-            </p>
-          </div>
-
-          <div class="showcase-grid">
-            <div class="screenshot-frame" id="home-wgpu-frame" role="button" tabindex="0" aria-label="Enlarge wgpu_ui_demo.png">
-              <img src="assets/wgpu_ui_demo.png" alt="ErisScript std:ui + wgpu-native rendered dashboard" />
-              <div class="screenshot-caption">
-                <span>examples/wgpu_ui_app.ers → wgpu-native v29 (Vulkan / WGSL)</span>
-                <span>960×600 PNG · trees_match: true</span>
-              </div>
-            </div>
-
-            <div class="code-card">
-              <div class="code-card-head">
-                <div class="tabs-list" role="tablist">
-                  <button class="tab-trigger active" type="button" data-code-group="home" data-code-tab="jsx">JSX</button>
-                  <button class="tab-trigger" type="button" data-code-group="home" data-code-tab="chain" data-i18n="tab.chain">チェーンメソッド</button>
-                </div>
-                <a class="btn btn-outline btn-sm" href="#examples" data-route="examples" data-i18n="showcase.more">作例を見る →</a>
-              </div>
-              <pre class="code-block" data-code-group="home" data-code-panel="jsx" id="home-code-jsx"></pre>
-              <pre class="code-block" data-code-group="home" data-code-panel="chain" id="home-code-chain" hidden></pre>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Features Matrix -->
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <h2 data-i18n="features.title">設計と特長</h2>
-            <p data-i18n="features.desc">書きやすさと低レイヤ性能を両立するためのアーキテクチャ。</p>
-          </div>
-          <div class="features-matrix">
-            <article class="feature-cell">
-              <div class="feature-idx">01</div>
-              <h3 data-i18n="feat.1.t">ネイティブ AOT &amp; Wasm 出力</h3>
-              <p data-i18n="feat.1.d">LLVM 18 で直接機械語を生成（VM・JIT・JS エンジンなし）。<code>--target wasm32</code> による WebAssembly 出力にも対応しています。</p>
-            </article>
-            <article class="feature-cell">
-              <div class="feature-idx">02</div>
-              <h3 data-i18n="feat.2.t">厳密な静的型付け</h3>
-              <p data-i18n="feat.2.d"><code>any</code> / <code>unknown</code> / <code>undefined</code> を排除。<code>number</code>=<code>float64</code>、<code>int</code>=<code>int64</code>、<code>null</code> は <code>T?</code> と <code>?.</code> / <code>??</code> で安全に扱います。</p>
-            </article>
-            <article class="feature-cell">
-              <div class="feature-idx">03</div>
-              <h3 data-i18n="feat.3.t">仮想 DOM なし JSX</h3>
-              <p data-i18n="feat.3.d">構文はほぼ JavaScript のまま（ASI 準拠）。JSX は仮想 DOM なしでチェーンメソッドへ直接展開します。</p>
-            </article>
-            <article class="feature-cell">
-              <div class="feature-idx">04</div>
-              <h3 data-i18n="feat.4.t">値型 struct &amp; 自動メモリ管理</h3>
-              <p data-i18n="feat.4.d"><code>struct</code> は C レイアウト互換の値型（インライン格納・コピー意味論）。参照カウント＋適応的循環参照回収でメモリを管理します。</p>
-            </article>
-            <article class="feature-cell">
-              <div class="feature-idx">05</div>
-              <h3 data-i18n="feat.5.t">C ヘッダ直接 import</h3>
-              <p data-i18n="feat.5.d"><code>import { ... } from "c:header.h"</code> で C ヘッダを直接読込。生ポインタ操作と C 呼び出しは <code>unsafe {}</code> 内のみに制限されます。</p>
-            </article>
-            <article class="feature-cell">
-              <div class="feature-idx">06</div>
-              <h3 data-i18n="feat.6.t">並列実行 &amp; 完全セルフホスト</h3>
-              <p data-i18n="feat.6.d"><code>async</code> / <code>await</code> を複数コアで実行。コンパイラ自身が ErisScript で書かれており、<code>eris.toml</code>・共有ストア・<code>eris update</code> を標準装備しています。</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <!-- Home Benchmarks Preview -->
-      <section class="section">
-        <div class="container">
-          <div class="section-head">
-            <h2 data-i18n="homeBench.title">Linux x64 マイクロベンチマーク（v1.3.3）</h2>
-            <p data-i18n="homeBench.desc">ErisScript は「あらゆる処理で Rust / C を上回る」ことを主張していません。小さなマイクロベンチマークにおける現時点のコード生成品質とランタイム特性を正直に公開します（rustc -O / gcc -O3 比較、中央値 ± 標準偏差）。</p>
-          </div>
-          <div class="bench-legend">
-            <span class="legend-item"><span class="legend-swatch eris"></span>ErisScript v1.3.3 (--release)</span>
-            <span class="legend-item"><span class="legend-swatch rust"></span>Rust (rustc -O)</span>
-            <span class="legend-item"><span class="legend-swatch c"></span>C (gcc -O3)</span>
-          </div>
-          <div id="home-bench-bars" class="bench-list"></div>
-          <div style="margin-top: 20px;">
-            <a class="btn btn-outline" href="#benchmarks" data-route="benchmarks" data-i18n="homeBench.more">詳細データ・技術検証メモ →</a>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== DOCS ==================== -->
-    <div id="view-docs" class="view">
-      <div class="page-header">
-        <div class="container">
-          <h1 data-i18n="docs.title">ドキュメント</h1>
-          <p data-i18n="docs.subtitle">インストールから CLI、言語仕様、eris.toml、標準ライブラリ、C / wgpu-native / Wasm 連携まで。</p>
-        </div>
-      </div>
-
-      <div class="container docs-layout">
-        <aside class="docs-sidebar" aria-label="Documentation sections">
-          <button class="docs-nav-btn active" type="button" data-doc="quickstart" data-i18n="doc.nav.quickstart">クイックスタート</button>
-          <button class="docs-nav-btn" type="button" data-doc="cli" data-i18n="doc.nav.cli">CLI &amp; オプション</button>
-          <button class="docs-nav-btn" type="button" data-doc="lang" data-i18n="doc.nav.lang">言語仕様・JSX</button>
-          <button class="docs-nav-btn" type="button" data-doc="toml" data-i18n="doc.nav.toml">eris.toml 設定</button>
-          <button class="docs-nav-btn" type="button" data-doc="std" data-i18n="doc.nav.std">標準ライブラリ (std:*)</button>
-          <button class="docs-nav-btn" type="button" data-doc="eris-wgpu">eris-wgpu API</button>
-          <button class="docs-nav-btn" type="button" data-doc="wgpui-kit">wgpui-kit API</button>
-          <button class="docs-nav-btn" type="button" data-doc="eriten">eriten API</button>
-          <button class="docs-nav-btn" type="button" data-doc="interop" data-i18n="doc.nav.interop">C / wgpu / Wasm</button>
-          <button class="docs-nav-btn" type="button" data-doc="publish" data-i18n="doc.nav.publish">パッケージ公開</button>
-        </aside>
-
-        <div class="docs-content" id="docs-content"></div>
-      </div>
-    </div>
-
-    <!-- ==================== REGISTRY ==================== -->
-    <div id="view-registry" class="view">
-      <div class="page-header">
-        <div class="container">
-          <h1 data-i18n="reg.title">パッケージレジストリ</h1>
-          <p data-i18n="reg.subtitle">
-            公式レジストリ ErisScript/eris-registry を公式サイト内に統合。GitHub Releases と SHA-256 で検証されたパッケージを <code>eris install &lt;name&gt;</code> で即座に導入できます。
-          </p>
-        </div>
-      </div>
-
-      <section class="section section-first">
-        <div class="container">
-          <div class="registry-controls">
-            <div class="search-wrap">
-              <input id="reg-search" class="input" type="search" placeholder="パッケージ名・説明・キーワードで検索…" autocomplete="off" />
-              <span id="reg-count" class="search-count">0 packages</span>
-            </div>
-            <span id="reg-source" class="badge badge-muted">index: loading…</span>
-            <a class="btn btn-primary" href="https://github.com/ErisScript/eris-registry/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer" data-i18n="reg.publishBtn">パッケージを公開</a>
-          </div>
-
-          <div id="reg-results" class="results-grid" aria-live="polite"></div>
-
-          <div id="reg-empty" class="empty-state" hidden>
-            <h2 data-i18n="reg.emptyTitle">該当するパッケージがまだありません</h2>
-            <p data-i18n="reg.emptyDesc">
-              <a class="inline-link" href="https://github.com/ErisScript/eris-registry" target="_blank" rel="noreferrer">ErisScript/eris-registry</a> へ Pull Request を送ることでパッケージを公開できます。
-            </p>
-            <pre><code>packages/&lt;first-char&gt;/&lt;name&gt;.json</code></pre>
-            <div style="margin-top: 16px;">
-              <a class="btn btn-outline" href="https://github.com/ErisScript/eris-registry/blob/main/CONTRIBUTING.md" target="_blank" rel="noreferrer" data-i18n="reg.guideBtn">公開ガイド（CONTRIBUTING.md）</a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== EXAMPLES ==================== -->
-    <div id="view-examples" class="view">
-      <div class="page-header">
-        <div class="container">
-          <h1 data-i18n="ex.title">作例・wgpu-native ショーケース</h1>
-          <p data-i18n="ex.subtitle">実際の wgpu-native 描画キャプチャ、JSX / チェーンメソッド両対応コード、HTTP サーバー、非同期同期プリミティブ、Wasm 連携の例。</p>
-        </div>
-      </div>
-
-      <section class="section section-first">
-        <div class="container">
-          <article class="example-card">
-            <h2>1. <code>std:ui</code> + <code>wgpu-native</code> ダッシュボード（<code>examples/wgpu_ui_app.ers</code>）</h2>
-            <p data-i18n="ex.wgpu.desc">
-              JSX 構文とチェーンメソッド構文の両方で完全に同一の UiNode ツリー（48 ノード）を生成し、<code>renderToString(jsx) === renderToString(chained)</code> を実行時検証。Vulkan（llvmpipe / 実 GPU）+ WGSL SDF シェーダでオフスクリーン描画し、純 ErisScript PNG エンコーダで保存した実画像です。
-            </p>
-            <div class="screenshot-frame" id="ex-wgpu-frame" role="button" tabindex="0" aria-label="Enlarge wgpu_ui_demo.png" style="margin-bottom: 20px;">
-              <img src="assets/wgpu_ui_demo.png" alt="Real wgpu-native + std:ui dashboard capture" />
-              <div class="screenshot-caption">
-                <span>wgpu_adapter: llvmpipe (Vulkan 1.3) · WGSL SDF Rounded Rect + 5×7 Bitmap Text</span>
-                <span>40,110 bytes (960×600 PNG)</span>
-              </div>
-            </div>
-
-            <div class="code-card">
-              <div class="code-card-head">
-                <div class="tabs-list" role="tablist">
-                  <button class="tab-trigger active" type="button" data-code-group="exwgpu" data-code-tab="jsx">JSX</button>
-                  <button class="tab-trigger" type="button" data-code-group="exwgpu" data-code-tab="chain" data-i18n="tab.chain">チェーンメソッド</button>
-                  <button class="tab-trigger" type="button" data-code-group="exwgpu" data-code-tab="build" data-i18n="tab.build">ビルド手順</button>
-                </div>
-                <a class="btn btn-outline btn-sm" href="https://github.com/ErisScript/erisscript/blob/main/examples/wgpu_ui_app.ers" target="_blank" rel="noreferrer">GitHub ↗</a>
-              </div>
-              <pre class="code-block" data-code-group="exwgpu" data-code-panel="jsx" id="ex-code-jsx"></pre>
-              <pre class="code-block" data-code-group="exwgpu" data-code-panel="chain" id="ex-code-chain" hidden></pre>
-              <pre class="code-block" data-code-group="exwgpu" data-code-panel="build" id="ex-code-build" hidden></pre>
-            </div>
-          </article>
-
-          <article class="example-card">
-            <h2>1b. <code>wgpui-kit</code> + <code>eris-wgpu</code> デスクトップ UI ショーケース</h2>
-            <p data-i18n="ex.wgpui.desc">
-              Neutral Zinc shadcn テーマ・TitleBar・Sidebar・Tabs・Form Controls・DataTable・埋め込み <code>WgpuSurface</code>・<code>CanvasElement</code> を 1080×700 PNG として実機 Vulkan 描画したキャプチャです。
-            </p>
-            <div class="screenshot-frame" style="margin-bottom: 18px; cursor: default;">
-              <img src="assets/wgpui_kit_showcase.png" alt="wgpui-kit desktop UI showcase captured on Vulkan" />
-              <div class="screenshot-caption">
-                <span>ErisScript/wgpui-kit · examples/showcase_app.ers</span>
-                <span>1080×700 PNG · 36 draw calls · Zero VDOM</span>
-              </div>
-            </div>
-            <pre><code id="ex-code-wgpui"></code></pre>
-          </article>
-
-          <article class="example-card">
-            <h2>2. <code>std:http</code> 軽量ルーター &amp; サーバー</h2>
-            <p data-i18n="ex.http.desc"><code>HttpRouter</code> のチェーンメソッド API で GET/POST ルートを簡潔に定義できます。</p>
-            <pre><code id="ex-code-http"></code></pre>
-          </article>
-
-          <article class="example-card">
-            <h2>3. <code>async</code> / <code>await</code> &amp; <code>std:sync</code>（<code>Mutex</code> / <code>atomic</code>）</h2>
-            <p data-i18n="ex.sync.desc">独自構文なしで安全な共有状態とマルチコア並列処理を書けます。</p>
-            <pre><code id="ex-code-sync"></code></pre>
-          </article>
-
-          <article class="example-card">
-            <h2>4. <code>std:wasm</code> — `.wasm` モジュール読み込み &amp; 出力</h2>
-            <p data-i18n="ex.wasm.desc">ネイティブ実行ファイルから外部 <code>.wasm</code> を直接呼び出し、燃料（fuel）制限やメモリ上限も制御可能です。</p>
-            <pre><code id="ex-code-wasm"></code></pre>
-          </article>
-        </div>
-      </section>
-    </div>
-
-    <!-- ==================== BENCHMARKS ==================== -->
-    <div id="view-benchmarks" class="view">
-      <div class="page-header">
-        <div class="container">
-          <h1 data-i18n="bench.title">マイクロベンチマーク（v1.3.3）</h1>
-          <p data-i18n="bench.subtitle">ErisScript は「あらゆる処理で Rust / C を上回る」ことを主張していません。小さなマイクロベンチマークにおける現時点のコード生成品質とランタイム特性を正直に公開します（Linux x64 / Ubuntu 24.04 VM、<code>structs</code> 9 回・その他 5 回、中央値 ± 標準偏差）。</p>
-        </div>
-      </div>
-
-      <section class="section section-first">
-        <div class="container">
-          <div class="bench-legend">
-            <span class="legend-item"><span class="legend-swatch eris"></span>ErisScript v1.3.3 (--release)</span>
-            <span class="legend-item"><span class="legend-swatch rust"></span>Rust (rustc -O)</span>
-            <span class="legend-item"><span class="legend-swatch c"></span>C (gcc -O3)</span>
-          </div>
-          <div id="full-bench-bars" class="bench-list" style="margin-bottom: 36px;"></div>
-
-          <h2 style="margin: 0 0 12px; font-size: 1.2rem; font-weight: 600; letter-spacing: -0.02em;" data-i18n="bench.tableTitle">詳細データ（Linux x64 · v1.3.3）</h2>
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th data-i18n="th.bench">ベンチマーク</th>
-                  <th class="num">ErisScript med ± sd (min–max)</th>
-                  <th class="num">Rust (-O)</th>
-                  <th class="num">C (gcc -O3)</th>
-                  <th class="num" data-i18n="th.vsRust">Rust 比</th>
-                  <th class="num" data-i18n="th.vsC">C 比</th>
-                  <th class="num" data-i18n="th.compile">コンパイル</th>
-                  <th class="num" data-i18n="th.size">非 strip / strip</th>
-                </tr>
-              </thead>
-              <tbody id="bench-tbody"></tbody>
-            </table>
-          </div>
-
-          <div id="bench-audit-notes" class="audit-grid"></div>
-
-          <p style="margin-top: 24px; font-size: 0.84rem; color: var(--muted-foreground);">
-            <span data-i18n="bench.note">詳細な計測条件・過去バージョンの変遷・ローカル再現手順は</span>
-            <a class="inline-link" href="https://github.com/ErisScript/erisscript/blob/main/BENCH_ja.md" target="_blank" rel="noreferrer">BENCH_ja.md</a> /
-            <a class="inline-link" href="https://github.com/ErisScript/erisscript/blob/main/BENCH.md" target="_blank" rel="noreferrer">BENCH.md</a>
-            <span data-i18n="bench.noteEnd">を参照してください。</span>
-          </p>
-        </div>
-      </section>
-    </div>
+    <h1>ErisScript の公式サイトは移転しました</h1>
+    <p>
+      自動的に <a href="https://eris-script.pages.dev/">https://eris-script.pages.dev/</a> へリダイレクトします。<br />
+      自動で切り替わらない場合は上記リンクをクリックしてください。
+    </p>
+    <p>
+      This site has moved to <a href="https://eris-script.pages.dev/">https://eris-script.pages.dev/</a>.
+    </p>
   </main>
-
-  <!-- Package Detail Modal -->
-  <dialog id="detail-modal" class="modal">
-    <div class="modal-head">
-      <div>
-        <h2 id="m-name"></h2>
-        <span id="m-latest" class="badge badge-secondary"></span>
-      </div>
-      <button id="m-close" class="btn btn-ghost btn-icon" type="button" aria-label="Close">×</button>
-    </div>
-    <p id="m-desc" class="modal-desc"></p>
-    <div class="install-bar">
-      <code id="m-cmd"></code>
-      <button id="m-copy" class="btn btn-primary btn-sm" type="button">Copy</button>
-    </div>
-    <div id="m-meta" class="modal-meta"></div>
-    <div id="m-keywords" class="tag-row" style="margin-bottom: 16px;"></div>
-    <h3 style="margin: 0 0 8px; font-size: 0.85rem; font-weight: 600;">Versions</h3>
-    <div id="m-versions" class="versions-list"></div>
-  </dialog>
-
-  <!-- Image Lightbox -->
-  <dialog id="lightbox" class="lightbox" aria-label="Screenshot preview">
-    <img src="assets/wgpu_ui_demo.png" alt="ErisScript std:ui + wgpu-native Dashboard enlarged" />
-  </dialog>
-
-  <footer class="site-footer">
-    <div class="container footer-inner">
-      <div class="footer-brand">
-        <img src="assets/erisscript-icon.svg" alt="" width="18" height="18" />
-        <span><strong>ErisScript</strong> · v1.3.3 · Self-hosted AOT Language</span>
-      </div>
-      <div class="footer-links">
-        <a href="#docs" data-route="docs" data-i18n="nav.docs">ドキュメント</a>
-        <a href="#registry" data-route="registry" data-i18n="nav.registry">レジストリ</a>
-        <a href="https://github.com/ErisScript/erisscript" target="_blank" rel="noreferrer">erisscript</a>
-        <a href="https://github.com/ErisScript/eris-wgpu" target="_blank" rel="noreferrer">eris-wgpu</a>
-        <a href="https://github.com/ErisScript/wgpui-kit" target="_blank" rel="noreferrer">wgpui-kit</a>
-        <a href="https://github.com/ErisScript/eriten" target="_blank" rel="noreferrer">eriten</a>
-        <a href="https://github.com/ErisScript/eris-editors" target="_blank" rel="noreferrer">eris-editors</a>
-        <a href="https://github.com/ErisScript/eris-registry" target="_blank" rel="noreferrer">eris-registry</a>
-      </div>
-    </div>
-  </footer>
-
-  <script src="app.js" type="module"></script>
 </body>
 </html>

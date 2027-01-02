@@ -1,14 +1,13 @@
-# ErisScript Official Website
+# ErisScript Official Website (Redirect)
 
-Official website, documentation, benchmark showcase, `wgpu-native` examples, and integrated package registry portal for **[ErisScript](https://github.com/ErisScript/erisscript)**.
+The official ErisScript website has moved to Cloudflare Pages:
 
-- Live URL (after GitHub Pages deploy): `https://erisscript.github.io/`
-- Compiler repository: `https://github.com/ErisScript/erisscript`
-- Package registry: `https://github.com/ErisScript/eris-registry`
+- **New official site**: https://eris-script.pages.dev/
+- **Source**: https://github.com/ErisScript/erisscript/tree/main/website
+- **Legacy URL**: https://erisscript.github.io/ (redirects to `https://eris-script.pages.dev/`)
 
-## Structure
+## Redirect behavior
 
-- `index.html`, `style.css`, `app.js` — Zero-dependency static site (AppBar + SPA hash routing: `#home`, `#docs`, `#registry`, `#examples`, `#benchmarks`, JA/EN toggle, Dark/Light mode)
-- `assets/erisscript-icon.svg`, `assets/erisscript-icon.png` — Official ErisScript brand icon
-- `assets/wgpu_ui_demo.png` — Real `wgpu-native` + `std:ui` dashboard capture rendered by `examples/wgpu_ui_app.ers`
-- `data/index.json`, `data/search.json` — Local fallback snapshot for the integrated package registry (live data is fetched from `https://raw.githubusercontent.com/ErisScript/eris-registry/main/index.json`)
+- `index.html` and `404.html` redirect all traffic to `https://eris-script.pages.dev/` using both `<meta http-equiv="refresh">` (non-JS fallback) and `window.location.replace(...)` (preserving paths, query strings, and mapping legacy hash routes `#docs`, `#api`, `#examples`, `#benchmarks`, `#registry`, `#home`).
+- `<link rel="canonical" href="https://eris-script.pages.dev/" />` points crawlers to the new origin.
+- Legacy static files and assets remain in the repository so existing raw asset links do not break.
